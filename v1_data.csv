@@ -1,0 +1,66 @@
+city,version_label,line_code,sequence,station_name,alias_of,origin,source_url,captured_on,confidence,notes
+
+
+Visakhapatnam,v1,I,1,Steel Plant,,OFFICIAL,https://amrc.ap.gov.in/vizag-metro.php,2026-12-10,MEDIUM,Length 34.40km (table) vs 34.2km (text)
+Visakhapatnam,v1,I,2,Vadlapudi,,OFFICIAL,https://amrc.ap.gov.in/vizag-metro.php,2026-12-10,MEDIUM,
+Visakhapatnam,v1,I,3,Srinagar,,OFFICIAL,https://amrc.ap.gov.in/vizag-metro.php,2026-12-10,MEDIUM,
+Visakhapatnam,v1,I,4,Chinna Gantada,,OFFICIAL,https://amrc.ap.gov.in/vizag-metro.php,2026-12-10,MEDIUM,
+Visakhapatnam,v1,I,5,Gajuwaka,,OFFICIAL,https://amrc.ap.gov.in/vizag-metro.php,2026-12-10,MEDIUM,
+Visakhapatnam,v1,I,6,Autonagar,,OFFICIAL,https://amrc.ap.gov.in/vizag-metro.php,2026-12-10,MEDIUM,
+Visakhapatnam,v1,I,7,BHEL / BHPV,,OFFICIAL,https://amrc.ap.gov.in/vizag-metro.php,2026-12-10,MEDIUM,
+Visakhapatnam,v1,I,8,Sheela Nagar,,OFFICIAL,https://amrc.ap.gov.in/vizag-metro.php,2026-12-10,MEDIUM,
+Visakhapatnam,v1,I,9,Airport,,OFFICIAL,https://amrc.ap.gov.in/vizag-metro.php,2026-12-10,MEDIUM,
+Visakhapatnam,v1,I,10,Kakani Nagar,,OFFICIAL,https://amrc.ap.gov.in/vizag-metro.php,2026-12-10,MEDIUM,
+Visakhapatnam,v1,I,11,NAD Junction,,OFFICIAL,https://amrc.ap.gov.in/vizag-metro.php,2026-12-10,MEDIUM,
+Visakhapatnam,v1,I,12,Madhavadhara / Geological Survey of India,,OFFICIAL,https://amrc.ap.gov.in/vizag-metro.php,2026-12-10,MEDIUM,
+Visakhapatnam,v1,I,13,Murali Nagar,,OFFICIAL,https://amrc.ap.gov.in/vizag-metro.php,2026-12-10,MEDIUM,
+Visakhapatnam,v1,I,14,Govt. Polytechnic College,,OFFICIAL,https://amrc.ap.gov.in/vizag-metro.php,2026-12-10,MEDIUM,
+Visakhapatnam,v1,I,15,Kancharapalem,,OFFICIAL,https://amrc.ap.gov.in/vizag-metro.php,2026-12-10,MEDIUM,
+Visakhapatnam,v1,I,16,Tadichetlapalem,,OFFICIAL,https://amrc.ap.gov.in/vizag-metro.php,2026-12-10,MEDIUM,Spelled Tadichetlapalem here and Thatichetlapalem on Corridor III
+Visakhapatnam,v1,I,17,Akkayyapalem,,OFFICIAL,https://amrc.ap.gov.in/vizag-metro.php,2026-12-10,MEDIUM,
+Visakhapatnam,v1,I,18,Gurudwara,,OFFICIAL,https://amrc.ap.gov.in/vizag-metro.php,2026-12-10,MEDIUM,
+Visakhapatnam,v1,I,19,Maddilapalem,,OFFICIAL,https://amrc.ap.gov.in/vizag-metro.php,2026-12-10,MEDIUM,
+Visakhapatnam,v1,I,20,MVP Colony / Isukathota,,OFFICIAL,https://amrc.ap.gov.in/vizag-metro.php,2026-12-10,MEDIUM,
+Visakhapatnam,v1,I,21,Venkojipalem,,OFFICIAL,https://amrc.ap.gov.in/vizag-metro.php,2026-12-10,MEDIUM,
+Visakhapatnam,v1,I,22,Hanumanthawaka,,OFFICIAL,https://amrc.ap.gov.in/vizag-metro.php,2026-12-10,MEDIUM,
+Visakhapatnam,v1,I,23,Adarsh Nagar,,OFFICIAL,https://amrc.ap.gov.in/vizag-metro.php,2026-12-10,MEDIUM,
+Visakhapatnam,v1,I,24,Indira Priyadarshini Zoological Park,,OFFICIAL,https://amrc.ap.gov.in/vizag-metro.php,2026-12-10,MEDIUM,
+Visakhapatnam,v1,I,25,Yendada,,OFFICIAL,https://amrc.ap.gov.in/vizag-metro.php,2026-12-10,MEDIUM,
+Visakhapatnam,v1,I,26,Cricket Stadium,,OFFICIAL,https://amrc.ap.gov.in/vizag-metro.php,2026-12-10,MEDIUM,
+Visakhapatnam,v1,I,27,Shilparamam,,OFFICIAL,https://amrc.ap.gov.in/vizag-metro.php,2026-12-10,MEDIUM,
+Visakhapatnam,v1,I,28,Madhurawada,,OFFICIAL,https://amrc.ap.gov.in/vizag-metro.php,2026-12-10,MEDIUM,
+Visakhapatnam,v1,I,29,Kommadi Junction,,OFFICIAL,https://amrc.ap.gov.in/vizag-metro.php,2026-12-10,MEDIUM,Length 34.40km (table) vs 34.2km (text)
+
+Visakhapatnam,v1,II,1,Gurudwara,,OFFICIAL,https://amrc.ap.gov.in/vizag-metro.php,2026-12-10,LOW,Table says 6 stations, text says 6 stations. Prompt had 7.
+Visakhapatnam,v1,II,2,Dwaraka Nagar,,OFFICIAL,https://amrc.ap.gov.in/vizag-metro.php,2026-12-10,LOW,
+Visakhapatnam,v1,II,3,RTC Complex,,OFFICIAL,https://amrc.ap.gov.in/vizag-metro.php,2026-12-10,LOW,
+Visakhapatnam,v1,II,4,Daba Gardens,,OFFICIAL,https://amrc.ap.gov.in/vizag-metro.php,2026-12-10,LOW,
+Visakhapatnam,v1,II,5,Saraswati Circle,,OFFICIAL,https://amrc.ap.gov.in/vizag-metro.php,2026-12-10,LOW,
+Visakhapatnam,v1,II,6,Purna Market,,OFFICIAL,https://amrc.ap.gov.in/vizag-metro.php,2026-12-10,LOW,
+Visakhapatnam,v1,II,7,Old Post Office,,OFFICIAL,https://amrc.ap.gov.in/vizag-metro.php,2026-12-10,LOW,
+
+
+Visakhapatnam,v1,III,1,Thatichetlapalem,Tadichetlapalem,OFFICIAL,https://amrc.ap.gov.in/vizag-metro.php,2026-12-10,LOW,Spelling variant of Tadichetlapalem. Table says 7 stns, text says 8.
+Visakhapatnam,v1,III,2,New Railway Colony,,OFFICIAL,https://amrc.ap.gov.in/vizag-metro.php,2026-12-10,LOW,
+Visakhapatnam,v1,III,3,Visakhapatnam Railway Station,,OFFICIAL,https://amrc.ap.gov.in/vizag-metro.php,2026-12-10,LOW,
+Visakhapatnam,v1,III,4,Allipuram Junction,,OFFICIAL,https://amrc.ap.gov.in/vizag-metro.php,2026-12-10,LOW,
+Visakhapatnam,v1,III,5,RTC Complex,,OFFICIAL,https://amrc.ap.gov.in/vizag-metro.php,2026-12-10,LOW,
+Visakhapatnam,v1,III,6,Sampath Vinayak Temple,,OFFICIAL,https://amrc.ap.gov.in/vizag-metro.php,2026-12-10,LOW,
+Visakhapatnam,v1,III,7,Siripuram / VUDA,,OFFICIAL,https://amrc.ap.gov.in/vizag-metro.php,2026-12-10,LOW,
+Visakhapatnam,v1,III,8,Andhra University,,OFFICIAL,https://amrc.ap.gov.in/vizag-metro.php,2026-12-10,LOW,
+Visakhapatnam,v1,III,9,Chinna Waltair / R.K. Beach,,OFFICIAL,https://amrc.ap.gov.in/vizag-metro.php,2026-12-10,LOW,Length 6.75 (table) vs 6.91 (text)
+
+
+Visakhapatnam,v1,IV,1,Kommadi Junction,,OFFICIAL,https://amrc.ap.gov.in/vizag-metro.php,2026-12-10,MEDIUM,
+Visakhapatnam,v1,IV,2,Marikavalasa,,OFFICIAL,https://amrc.ap.gov.in/vizag-metro.php,2026-12-10,MEDIUM,
+Visakhapatnam,v1,IV,3,Paradesipalem,,OFFICIAL,https://amrc.ap.gov.in/vizag-metro.php,2026-12-10,MEDIUM,
+Visakhapatnam,v1,IV,4,Boyapalem,,OFFICIAL,https://amrc.ap.gov.in/vizag-metro.php,2026-12-10,MEDIUM,
+Visakhapatnam,v1,IV,5,Gambhiram,,OFFICIAL,https://amrc.ap.gov.in/vizag-metro.php,2026-12-10,MEDIUM,
+Visakhapatnam,v1,IV,6,Vemulavalasa,,OFFICIAL,https://amrc.ap.gov.in/vizag-metro.php,2026-12-10,MEDIUM,
+Visakhapatnam,v1,IV,7,Peddipalem,,OFFICIAL,https://amrc.ap.gov.in/vizag-metro.php,2026-12-10,MEDIUM,
+Visakhapatnam,v1,IV,8,R Tallavalasa,,OFFICIAL,https://amrc.ap.gov.in/vizag-metro.php,2026-12-10,MEDIUM,
+Visakhapatnam,v1,IV,9,Thagarapuvalasa,,OFFICIAL,https://amrc.ap.gov.in/vizag-metro.php,2026-12-10,MEDIUM,
+Visakhapatnam,v1,IV,10,Maharajpet,,OFFICIAL,https://amrc.ap.gov.in/vizag-metro.php,2026-12-10,MEDIUM,
+Visakhapatnam,v1,IV,11,Polipalle,,OFFICIAL,https://amrc.ap.gov.in/vizag-metro.php,2026-12-10,MEDIUM,
+Visakhapatnam,v1,IV,12,Saravilli,,OFFICIAL,https://amrc.ap.gov.in/vizag-metro.php,2026-12-10,MEDIUM,
+Visakhapatnam,v1,IV,13,Bhogapuram International Airport,,OFFICIAL,https://amrc.ap.gov.in/vizag-metro.php,2026-12-10,MEDIUM,

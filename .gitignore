@@ -1,0 +1,21 @@
+# Java / Maven
+metro-planner/target/
+*.class
+*.log
+
+# Env / secrets
+.env
+*.env
+.env.local
+
+# IDE
+.idea/
+*.iml
+.vscode/
+.classpath
+.project
+.settings/
+
+# OS
+.DS_Store
+Thumbs.db
