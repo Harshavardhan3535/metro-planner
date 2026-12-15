@@ -31,3 +31,24 @@
 
 **Q: What is the purpose of the `plan_version` table?**
 **A:** It allows us to group lines and stations by the specific plan (e.g., the older 4-corridor plan vs. a revised 3-corridor plan). It lets us compare versions and keeps published plans immutable.
+
+
+## Database Design & Setup (Days 2–3)
+
+**Q: Why do we need a `line_station` join table instead of linking `line` directly to `station`?**
+**A:** A station can be on multiple lines (e.g. RTC Complex), and its position (`sequence_no`) differs per line. The join table models the stop, not the station, and holds per-stop data like sequence and optional distance.
+
+**Q: Why are metro lines modeled as bidirectional in the graph?**
+**A:** Trains run both ways. Treating lines as directed would halve valid routes and break correct shortest-path results. We add edges in both directions when building the graph.
+
+**Q: Why is `plan_version` the parent of `line`, not `city`?**
+**A:** A city can have multiple plans (older 4-corridor vs revised vs scenarios). Lines belong to a specific version so published versions stay immutable and compare works between versions of the same city.
+
+**Q: Why Spring Boot 4.0.10 and why does `pom.xml` say `spring-boot-starter-webmvc` instead of `spring-boot-starter-web`?**
+**A:** 4.0.10 is the stable maintenance line we generated from start.spring.io. Boot 4 split/renamed starters: web MVC is now `spring-boot-starter-webmvc` and test starters are per-module (`spring-boot-starter-data-jpa-test`, etc.). We kept the generated names and verified them against the generated `pom.xml` instead of relying on older tutorials.
+
+**Q: Why did we use the Maven wrapper (`./mvnw`) instead of installing Maven globally?**
+**A:** The wrapper pins the Maven version in the repo so every machine and CI (Render Docker build later) builds identically without a global Maven install.
+
+**Q: Why move the project out of OneDrive and avoid spaces in the path?**
+**A:** OneDrive background sync can lock `target/` files during Maven/Eclipse builds, and spaces break some Maven/Docker/shell commands later. `C:\Projects\metro-project` avoids both.

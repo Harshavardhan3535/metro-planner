@@ -29,3 +29,17 @@ Why: As you found out, it's the same palm tree neighborhood. The database will l
 Decision: We will NOT create it today. We will create a SCENARIO version on Day 15 when we build the Admin panel.
 
 Why: We don't have a reliable station-by-station list for the new plan. We will use our "What-If" feature to simulate it later.
+
+
+# CONTEXT
+Project: Planned Metro Journey Planner (Visakhapatnam, planned network)
+Me: Harsha, fresher, Windows + Git Bash + Eclipse (Spring Tools) + VS Code
+Stack: Java 17.0.19 (Temurin), Spring Boot 4.0.10, PostgreSQL on Neon, Flyway, Maven (wrapper), React (Vite) planned; Node v24.13.1
+Accounts: GitHub (Harshavardhan3535), Neon, Render, Vercel, Postman
+Repo: C:\Projects\metro-project (monorepo) | backend: metro-planner/ | remote: github.com/Harshavardhan3535/metro-planner
+Rules: one class per reply, list assumptions first, no secrets, I write core logic, no Lombok, daily commits, no force push
+Decisions: lines bidirectional; distances nullable + flagged UNKNOWN; Tadichetlapalem alias_of Thatichetlapalem (same palm-tree neighbourhood); v2 will be SCENARIO (not invented); fare/travel-time = ASSUMED tables; DB uses Boot 4 starters (webmvc, *-test)
+Schema: 11 tables in V1__init.sql (city, plan_version, station, station_alias, line, line_station, app_user, audit_log, fare_rule, travel_time_setting, saved_journey)
+Done so far: Day 0 tools/accounts; Day 1 v1_data.csv (58 rows, source+date); Day 2 ER diagram + data decisions; Day 3 Spring Boot 4.0.10 scaffold, Neon DB created, git init + push (commit 92e35de)
+Today's task: Day 4 — Flyway V1__init.sql, JPA entities, repositories, ddl-auto=validate
+Known issues: OneDrive old folder points to separate dsa-java repo (ignore/delete); mvnw printed harmless 401 warning for flyway-community-db-support metadata
