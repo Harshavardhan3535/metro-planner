@@ -52,3 +52,20 @@
 
 **Q: Why move the project out of OneDrive and avoid spaces in the path?**
 **A:** OneDrive background sync can lock `target/` files during Maven/Eclipse builds, and spaces break some Maven/Docker/shell commands later. `C:\Projects\metro-project` avoids both.
+
+
+How do you make a data importer idempotent, and why does it matter?
+
+Answer: Check existence (existsByCityIdAndLabel) and skip on re-run; or upsert; or delete-then-insert. It matters because dev restarts and deploys happen often; without it you get duplicates or crash on unique constraints. For immutable PUBLISHED versions, skipping is safest.
+
+How do you model an alias, and why not just create a second station?
+
+Answer: station_alias maps one alias name to a canonical station_id. Creating a second station would break the graph—route search would treat two spellings of the same place as different nodes and miss transfers.
+
+How does the schema ensure interchanges are recognized?
+
+Answer: station unique on (city_id, normalized_name). Both corridors' "Gurudwara" normalize to the same value and therefore share one station_id; line_station then references that same station from two different lines, creating the interchange.
+
+What happens if CSV file order changes and the alias target appears after the alias?
+
+Answer: A single pass that assumes ordering breaks. Safer: two-pass (create all canonical stations first, then resolve aliases), or lookup-or-create on demand.
