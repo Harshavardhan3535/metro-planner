@@ -69,3 +69,24 @@ Answer: station unique on (city_id, normalized_name). Both corridors' "Gurudwara
 What happens if CSV file order changes and the alias target appears after the alias?
 
 Answer: A single pass that assumes ordering breaks. Safer: two-pass (create all canonical stations first, then resolve aliases), or lookup-or-create on demand.
+
+
+## CSV Import & Idempotency (Day 5)
+
+**Q: How do you make a data importer idempotent, and why does it matter?**
+**A:** We check if the city + version label already exists before importing. If it exists, we log "skipping" and return. It matters because Spring Boot restarts often in dev and deploys happen repeatedly — without this check, you either crash on unique constraints or insert duplicate data. For an immutable PUBLISHED version, skipping is the safest strategy.
+
+**Q: How do you model an alias, and why not create a second station?**
+**A:** `station_alias` maps one alias name to a canonical `station_id`. Creating a second station would break the graph — route search would treat two spellings of the same place as different nodes and miss transfers. We saw this directly: `Thatichetlapalem` → `Tadichetlapalem` created a logical interchange between Corridor I and III.
+
+**Q: How does the schema ensure interchanges are recognized?**
+**A:** `station` has a unique constraint on `(city_id, normalized_name)`. Normalization is `trim().toLowerCase().replaceAll("\\s+", " ")`. Both corridors' "Gurudwara" normalize to the same value and therefore share one `station_id`; `line_station` then references that same station from two different lines, creating the interchange.
+
+**Q: Why two passes over the CSV instead of relying on file order?**
+**A:** Pass 1 creates all canonical (non-alias) stations first, keyed by normalized name. Pass 2 resolves aliases and inserts `line_station`. This makes the import order-independent — if `Thatichetlapalem` (alias row) ever appears before `Tadichetlapalem` in the CSV, the alias lookup still works.
+
+**Q: Why did we leave `distance_from_previous_km` null with `distance_basis=UNKNOWN`?**
+**A:** Honesty rule. The AMRC table gives corridor totals, not per-station distances. Inventing numbers would make fares and travel times wrong. Leaving them null + flagging UNKNOWN tells the app not to claim distance accuracy.
+
+**Q: What would break if we removed `-1` from `split(",", -1)`?**
+**A:** Trailing empty columns would be dropped, so `parts.length` would be 10 instead of 11 and our column-count check would throw. The `-1` flag keeps trailing empty fields (e.g. empty `notes`).
