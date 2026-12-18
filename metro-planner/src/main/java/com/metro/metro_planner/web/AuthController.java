@@ -29,11 +29,12 @@ public class AuthController {
 
     @PostMapping("/register")
     public ResponseEntity<UserDto> register(@Valid @RequestBody RegisterRequest req) {
-        if (userRepo.findByEmail(req.email()).isPresent()) {
+        String email = req.email().trim().toLowerCase();
+        if (userRepo.findByEmail(email).isPresent()) {
             return ResponseEntity.status(HttpStatus.CONFLICT).build();
         }
         AppUser saved = userRepo.save(new AppUser(
-                req.email(),
+                email,
                 passwordEncoder.encode(req.password()),
                 AppUser.Role.PASSENGER
         ));
@@ -42,8 +43,9 @@ public class AuthController {
     }
 
     @PostMapping("/login")
-    public ResponseEntity<AuthResponse> login(@RequestBody LoginRequest req) {
-        return userRepo.findByEmail(req.email())
+    public ResponseEntity<AuthResponse> login(@Valid @RequestBody LoginRequest req) {
+        String email = req.email().trim().toLowerCase();
+        return userRepo.findByEmail(email)
                 .filter(u -> passwordEncoder.matches(req.password(), u.getPasswordHash()))
                 .map(u -> {
                     UserDetails details = org.springframework.security.core.userdetails.User

@@ -9,8 +9,14 @@ import org.springframework.boot.CommandLineRunner;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 
+
 @Component
 public class AdminSeeder implements CommandLineRunner {
+	@Value("${ADMIN_EMAIL:}")
+	private String adminEmail;
+
+	@Value("${ADMIN_PASSWORD:}")
+	private String adminPassword;
 
     private static final Logger log = LoggerFactory.getLogger(AdminSeeder.class);
 
@@ -24,18 +30,18 @@ public class AdminSeeder implements CommandLineRunner {
 
     @Override
     public void run(String... args) {
-        String email = System.getProperty("ADMIN_EMAIL");
-        String password = System.getProperty("ADMIN_PASSWORD");
+    	String email = adminEmail == null ? "" : adminEmail.trim().toLowerCase();
+    	String password = adminPassword == null ? "" : adminPassword;
 
-        if (email == null || email.isBlank() || password == null || password.isBlank()) {
-            log.warn("ADMIN_EMAIL or ADMIN_PASSWORD not set; skipping admin seed");
-            return;
-        }
-        if (userRepo.findByEmail(email).isPresent()) {
-            log.info("Admin already exists: {}", email);
-            return;
-        }
-        userRepo.save(new AppUser(email, passwordEncoder.encode(password), AppUser.Role.ADMIN));
-        log.info("Admin seeded: {}", email);
+    	if (email.isBlank() || password.isBlank()) {
+    	    log.warn("ADMIN_EMAIL or ADMIN_PASSWORD not set; skipping admin seed");
+    	    return;
+    	}
+    	if (userRepo.findByEmail(email).isPresent()) {
+    	    log.info("Admin already exists: {}", email);
+    	    return;
+    	}
+    	userRepo.save(new AppUser(email, passwordEncoder.encode(password), AppUser.Role.ADMIN));
+    	log.info("Admin seeded: {}", email);
     }
 }

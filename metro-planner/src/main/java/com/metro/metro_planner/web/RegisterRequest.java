@@ -1,6 +1,10 @@
 package com.metro.metro_planner.web;
 
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
+
 public record RegisterRequest(
-        @jakarta.validation.constraints.Email String email,
-        @jakarta.validation.constraints.Size(min = 6) String password
+        @NotBlank @Email String email,
+        @NotBlank @Size(min = 8, max = 72) String password
 ) {}

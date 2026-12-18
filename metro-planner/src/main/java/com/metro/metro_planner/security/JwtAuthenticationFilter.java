@@ -49,9 +49,17 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                     SecurityContextHolder.getContext().setAuthentication(authToken);
                 }
             }
-        } catch (Exception e) {
-            // Invalid/expired token: stay anonymous, let authorization rules return 401
-        }
+        } catch (io.jsonwebtoken.JwtException
+                | IllegalArgumentException
+                | org.springframework.security.core.userdetails.UsernameNotFoundException e) {
+           // invalid / expired / malformed token or deleted user -> stay anonymous -> 401
+       } catch (org.springframework.dao.DataAccessException e) {
+           // DB outage: write 503 directly; do not go through /error dispatch
+           response.setStatus(503);
+           response.setContentType("application/json");
+           response.getWriter().write("{\"error\":\"Service unavailable\"}");
+           return;
+       }
 
         filterChain.doFilter(request, response);
     }
