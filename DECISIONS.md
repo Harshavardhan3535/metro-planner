@@ -19,6 +19,7 @@
   - PASSENGER token → /api/admin/anything → [fill: 403? 401?]
   - Valid token → /api/does-not-exist → [fill: 404? 401?]
   - Missing JWT_SECRET at startup → [fill: fails? starts?]
+  - Missing JWT_SECRET at startup → startup fails with "Could not resolve placeholder 'JWT_SECRET'" (fail-fast, expected). ✅
 - Decision:
   1. AdminSeeder uses @Value("${ADMIN_EMAIL:}") and @Value("${ADMIN_PASSWORD:}") — works with Eclipse -D and Render env vars.
   2. JwtAuthenticationFilter catches JwtException | IllegalArgumentException | UsernameNotFoundException → anonymous/401; DataAccessException → 503 JSON written directly in filter (not via /error).
