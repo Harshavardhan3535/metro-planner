@@ -90,3 +90,30 @@ Answer: A single pass that assumes ordering breaks. Safer: two-pass (create all 
 
 **Q: What would break if we removed `-1` from `split(",", -1)`?**
 **A:** Trailing empty columns would be dropped, so `parts.length` would be 10 instead of 11 and our column-count check would throw. The `-1` flag keeps trailing empty fields (e.g. empty `notes`).
+
+
+## Security & JWT (Day 6)
+
+**Q: Why BCrypt and not SHA-256 for passwords?**
+**A:** SHA-256 is fast and deterministic — attackers can brute-force billions of hashes per second, and identical passwords produce identical hashes. BCrypt is intentionally slow with a per-password salt, so brute force is expensive and rainbow tables don't work.
+
+**Q: Why stateless JWT instead of session cookies? What are the trade-offs?**
+**A:** Stateless JWT means the server doesn't store session state, so it scales horizontally and works well with separate frontend/backend deployments (Vercel + Render). The trade-off is that tokens can't be revoked before expiry and must be stored carefully on the client (localStorage is XSS-exposed; httpOnly cookies need CSRF protection).
+
+**Q: What's the difference between 401 and 403?**
+**A:** 401 means "not authenticated" — no token, invalid token, expired token. 403 means "authenticated but not allowed" — valid token, but the user's role lacks permission for that endpoint. We configure an `AuthenticationEntryPoint` to return 401 for anonymous requests, and role checks return 403.
+
+**Q: Where do you store the JWT secret, and what happens if it leaks?**
+**A:** In an environment variable (`JWT_SECRET`), never in the repo. If it leaks, anyone can forge tokens for any user/role until the secret is rotated. Rotation invalidates all existing tokens. In production we'd keep it in a secret manager and set short expirations.
+
+**Q: Why is `/api/auth/**` permitted but `/api/auth/me` protected?**
+**A:** Register and login must be callable without a token (that's how you get one). `/api/auth/me` returns the current user, so it requires authentication. The path prefix is the same, but the rule is: `permitAll` only for `/api/auth/register` and `/api/auth/login` — `/me` falls under `anyRequest().authenticated()`. (If we've permitted all of `/api/auth/**`, note that `/me` is still protected because the filter leaves the context anonymous and the controller now returns 401 on null principal. Cleaner: narrow the `permitAll` matchers to `/api/auth/register` and `/api/auth/login` only.)
+
+**Q: Why does `JwtAuthenticationFilter` catch exceptions instead of letting them propagate?**
+**A:** An invalid or expired token would otherwise throw a 500. Catching it leaves the request anonymous, and the security chain's `AuthenticationEntryPoint` returns the correct 401.
+
+**Q: Why does `UserDetailsServiceImpl` prepend `ROLE_` to the authority?**
+**A:** Spring Security's `hasRole("ADMIN")` check expects authority `ROLE_ADMIN`. Without the prefix, the role check fails and everyone gets 403.
+
+**Q: If `JWT_SECRET` is missing at startup, what happens?**
+**A:** `@Value("${jwt.secret}")` fails to resolve → Spring throws `IllegalArgumentException` during bean creation and the application refuses to start. Failing fast is correct: running without a signing key would be a security hole.
