@@ -1,0 +1,44 @@
+package com.metro.metro_planner.web;
+
+import com.metro.metro_planner.repository.PlanVersionRepository;
+import com.metro.metro_planner.repository.StationRepository;
+import com.metro.metro_planner.web.dto.StationDto;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
+
+@RestController
+@RequestMapping("/api/versions/{versionId}/stations")
+public class StationController {
+
+    private final StationRepository stationRepo;
+    private final PlanVersionRepository versionRepo;
+
+    public StationController(StationRepository stationRepo,
+                             PlanVersionRepository versionRepo) {
+        this.stationRepo = stationRepo;
+        this.versionRepo = versionRepo;
+    }
+
+    @GetMapping
+    public Page<StationDto> search(
+            @PathVariable Long versionId,
+            @RequestParam(required = false) String q,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size) {
+
+        if (!versionRepo.existsById(versionId)) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Version not found");
+        }
+        int safeSize = Math.min(Math.max(size, 1), 100);
+        PageRequest pageable = PageRequest.of(Math.max(page, 0), safeSize,
+                Sort.by("canonicalName").ascending());
+        Page<StationDto> result = stationRepo
+                .searchByVersion(versionId, q == null || q.isBlank() ? null : q.trim(), pageable)
+                .map(s -> new StationDto(s.getId(), s.getCanonicalName(), s.getNormalizedName()));
+        return result;
+    }
+}

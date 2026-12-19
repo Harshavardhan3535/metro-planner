@@ -10,6 +10,7 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+import org.springframework.http.HttpMethod;
 
 @Configuration
 @EnableWebSecurity
@@ -32,6 +33,8 @@ public class SecurityConfig {
                         .requestMatchers("/api/auth/register", "/api/auth/login").permitAll()
                         .requestMatchers("/actuator/health").permitAll()
                         .requestMatchers("/error").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/cities/**").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/versions/**").permitAll()
                         .requestMatchers("/api/admin/**").hasRole("ADMIN")
                         .anyRequest().authenticated()
                 )
@@ -39,7 +42,20 @@ public class SecurityConfig {
                         .authenticationEntryPoint((req, res, authEx) -> {
                             res.setStatus(401);
                             res.setContentType("application/json");
-                            res.getWriter().write("{\"error\":\"Unauthorized\"}");
+                            res.getWriter().write(
+                                    "{\"timestamp\":\"" + java.time.Instant.now() +
+                                    "\",\"status\":401,\"error\":\"UNAUTHORIZED\"," +
+                                    "\"message\":\"Authentication required\",\"path\":\"" +
+                                    req.getRequestURI() + "\"}");
+                        })
+                        .accessDeniedHandler((req, res, accEx) -> {
+                            res.setStatus(403);
+                            res.setContentType("application/json");
+                            res.getWriter().write(
+                                    "{\"timestamp\":\"" + java.time.Instant.now() +
+                                    "\",\"status\":403,\"error\":\"FORBIDDEN\"," +
+                                    "\"message\":\"Insufficient permissions\",\"path\":\"" +
+                                    req.getRequestURI() + "\"}");
                         })
                 )
                 .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class);
