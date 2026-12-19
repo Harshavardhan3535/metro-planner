@@ -30,7 +30,7 @@ public class AdminSeeder implements CommandLineRunner {
 
     @Override
     public void run(String... args) {
-    	String email = adminEmail == null ? "" : adminEmail.trim().toLowerCase();
+    	String email = adminEmail == null ? "" : adminEmail.trim().toLowerCase(java.util.Locale.ROOT);
     	String password = adminPassword == null ? "" : adminPassword;
 
     	if (email.isBlank() || password.isBlank()) {

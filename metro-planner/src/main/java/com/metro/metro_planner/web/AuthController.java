@@ -29,7 +29,7 @@ public class AuthController {
 
     @PostMapping("/register")
     public ResponseEntity<UserDto> register(@Valid @RequestBody RegisterRequest req) {
-        String email = req.email().trim().toLowerCase();
+    	String email = req.email().trim().toLowerCase(java.util.Locale.ROOT);
         if (userRepo.findByEmail(email).isPresent()) {
             return ResponseEntity.status(HttpStatus.CONFLICT).build();
         }
@@ -44,7 +44,7 @@ public class AuthController {
 
     @PostMapping("/login")
     public ResponseEntity<AuthResponse> login(@Valid @RequestBody LoginRequest req) {
-        String email = req.email().trim().toLowerCase();
+    	String email = req.email().trim().toLowerCase(java.util.Locale.ROOT);
         return userRepo.findByEmail(email)
                 .filter(u -> passwordEncoder.matches(req.password(), u.getPasswordHash()))
                 .map(u -> {

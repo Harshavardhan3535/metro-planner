@@ -4,6 +4,8 @@ import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -15,6 +17,8 @@ import java.io.IOException;
 
 @Component
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
+
+    private static final Logger log = LoggerFactory.getLogger(JwtAuthenticationFilter.class);
 
     private final JwtService jwtService;
     private final UserDetailsServiceImpl userDetailsService;
@@ -52,14 +56,20 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         } catch (io.jsonwebtoken.JwtException
                 | IllegalArgumentException
                 | org.springframework.security.core.userdetails.UsernameNotFoundException e) {
-           // invalid / expired / malformed token or deleted user -> stay anonymous -> 401
-       } catch (org.springframework.dao.DataAccessException e) {
-           // DB outage: write 503 directly; do not go through /error dispatch
-           response.setStatus(503);
-           response.setContentType("application/json");
-           response.getWriter().write("{\"error\":\"Service unavailable\"}");
-           return;
-       }
+            // invalid / expired / malformed token or deleted user -> stay anonymous -> 401
+        } catch (org.springframework.dao.DataAccessException
+                | org.springframework.transaction.CannotCreateTransactionException e) {
+            // DB unreachable / Neon asleep -> 503 so client retries instead of logging out
+            log.error("Database unavailable while authenticating request: {}", e.getClass().getSimpleName());
+            response.setStatus(503);
+            response.setContentType("application/json");
+            response.getWriter().write(
+                    "{\"timestamp\":\"" + java.time.Instant.now() +
+                    "\",\"status\":503,\"error\":\"SERVICE_UNAVAILABLE\"," +
+                    "\"message\":\"Service temporarily unavailable\",\"path\":\"" +
+                    request.getRequestURI() + "\"}");
+            return;
+        }
 
         filterChain.doFilter(request, response);
     }

@@ -22,8 +22,9 @@ public class UserDetailsServiceImpl implements UserDetailsService {
 
     @Override
     public UserDetails loadUserByUsername(String email) throws UsernameNotFoundException {
-        AppUser user = userRepo.findByEmail(email)
-                .orElseThrow(() -> new UsernameNotFoundException("User not found: " + email));
+        String normalized = email == null ? "" : email.trim().toLowerCase(java.util.Locale.ROOT);
+        AppUser user = userRepo.findByEmail(normalized)
+                .orElseThrow(() -> new UsernameNotFoundException("User not found: " + normalized));
         return new User(
                 user.getEmail(),
                 user.getPasswordHash(),

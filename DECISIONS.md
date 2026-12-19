@@ -11,15 +11,16 @@
   5. Login may leak user existence; emails not normalized.
   6. EntryPoint body not the one-error-shape; 403 default format; no CORS; no public read rules yet.
 - What I verified:
-  - Tampered token → 401 ✅
-  - Wrong password → 401 ✅
-  - Unknown email → 401, same empty body as wrong password ✅ (no enumeration)
-  - Deleted-user token → 401 ✅ (UsernameNotFoundException caught)
-  - PASSENGER token → /api/auth/me → 200 ✅
-  - PASSENGER token → /api/admin/anything → [fill: 403? 401?]
-  - Valid token → /api/does-not-exist → [fill: 404? 401?]
-  - Missing JWT_SECRET at startup → [fill: fails? starts?]
-  - Missing JWT_SECRET at startup → startup fails with "Could not resolve placeholder 'JWT_SECRET'" (fail-fast, expected). ✅
+  - Tampered token → 401
+  - Wrong password → 401; unknown email → 401 with same empty body (no enumeration)
+  - Deleted-user token → 401
+  - PASSENGER token → /api/auth/me → 200
+  - PASSENGER token → /api/admin/anything → 403 (after full restart)
+  - Valid token → /api/does-not-exist → 404 (after /error permitAll + restart)
+  - Duplicate registration (same email) → 409; mixed-case duplicate → 409
+  - Missing JWT_SECRET at startup → startup fails with unresolved placeholder (fail-fast)
+  - Eclipse needed full stop+Run after SecurityConfig/JwtAuthenticationFilter edits to pick up changes; hot-swap silently kept old classes
+  - Expired token (temporary -Djwt.expiration=2000, wait 3s) → /api/auth/me → 401 with ApiError shape ✅
 - Decision:
   1. AdminSeeder uses @Value("${ADMIN_EMAIL:}") and @Value("${ADMIN_PASSWORD:}") — works with Eclipse -D and Render env vars.
   2. JwtAuthenticationFilter catches JwtException | IllegalArgumentException | UsernameNotFoundException → anonymous/401; DataAccessException → 503 JSON written directly in filter (not via /error).
@@ -27,6 +28,10 @@
   4. Emails normalized (trim + lowercase) in register, login, seeder.
   5. Deferred to Day 7: one error JSON shape in GlobalExceptionHandler + entryPoint/accessDeniedHandler; public read rules; CORS.
   6. Kept allow-list catch approach. Noted CannotCreateTransactionException is not DataAccessException (future hardening). Token revocation and login rate limiting documented under README limitations.
+  - Filter DB-failure policy: catch DataAccessException | CannotCreateTransactionException → log error + return 503 ApiError shape directly in filter. Any other unexpected exception → propagate (500 at container level). Kept allow-list approach; do not catch broad Exception.
+  - BCrypt 72-byte limit: @Size(max=72) counts characters; a multibyte password could exceed BCrypt's byte limit. Documented under README limitations; validation may be tightened later to byte-length check.
+  - Timing side-channel: unknown email returns faster than wrong password (skips BCrypt). Accepted for v1; noted under README limitations (no rate limiting).
+  - Locale: lowercasing uses Locale.ROOT to avoid Turkish-locale surprises.
 
   ## Day 7 — Checkpoint Decision
 - Continue Planned Metro Journey Planner (do not switch to college complaint system).
