@@ -117,3 +117,7 @@ Answer: A single pass that assumes ordering breaks. Safer: two-pass (create all 
 
 **Q: If `JWT_SECRET` is missing at startup, what happens?**
 **A:** `@Value("${jwt.secret}")` fails to resolve → Spring throws `IllegalArgumentException` during bean creation and the application refuses to start. Failing fast is correct: running without a signing key would be a security hole.
+
+
+**Q: Why is `/api/auth/me` still 401 without token even though `/api/auth/login` is public?**
+**A:** Only `/api/auth/register` and `/api/auth/login` are `permitAll`; everything else including `/api/auth/me` falls under `anyRequest().authenticated()`. Public read endpoints are only `GET /api/cities/**` and `GET /api/versions/**`. Narrow rules are safer than permitAll on a whole prefix.

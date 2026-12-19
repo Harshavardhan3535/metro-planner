@@ -27,3 +27,8 @@
   4. Emails normalized (trim + lowercase) in register, login, seeder.
   5. Deferred to Day 7: one error JSON shape in GlobalExceptionHandler + entryPoint/accessDeniedHandler; public read rules; CORS.
   6. Kept allow-list catch approach. Noted CannotCreateTransactionException is not DataAccessException (future hardening). Token revocation and login rate limiting documented under README limitations.
+
+  ## Day 7 — Checkpoint Decision
+- Continue Planned Metro Journey Planner (do not switch to college complaint system).
+- Reason: verified domain data (AMRC source, DDL, importer), working security + read APIs, unique features (versions, compare, route search) still ahead in Days 8–20. Switching now would waste 7 days of verified work.
+- Next: Day 8–14 graph engine (BFS, transfers) guided; then minimal React + deploy so a basic version is live early.

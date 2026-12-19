@@ -43,3 +43,6 @@ Schema: 11 tables in V1__init.sql (city, plan_version, station, station_alias, l
 Done so far: Day 0 tools/accounts; Day 1 v1_data.csv (58 rows, source+date); Day 2 ER diagram + data decisions; Day 3 Spring Boot 4.0.10 scaffold, Neon DB created, git init + push (commit 92e35de)
 Today's task: Day 4 — Flyway V1__init.sql, JPA entities, repositories, ddl-auto=validate
 Known issues: OneDrive old folder points to separate dsa-java repo (ignore/delete); mvnw printed harmless 401 warning for flyway-community-db-support metadata
+
+Done so far: Day 0 tools/accounts; Day 1 v1_data.csv; Day 2 ER + decisions; Day 3 Spring Boot 4.0.10 scaffold + Neon + git push; Day 4 Flyway V1 (11 tables) + JPA entities + validate; Day 5 idempotent CSV importer (54 stations, 58 line_stations, 1 alias); Day 6 JWT auth + BCrypt + roles + review gate fixes; Day 7 public read APIs + pagination + unified ApiError shape + Postman + checkpoint decision
+Today's task: Day 8 — graph modelling on paper (no code)
