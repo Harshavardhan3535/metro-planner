@@ -39,6 +39,14 @@ public class GlobalExceptionHandler {
         return build(HttpStatus.INTERNAL_SERVER_ERROR, "INTERNAL_ERROR",
                 "Unexpected error", request);
     }
+    
+    @ExceptionHandler(org.springframework.web.method.annotation.MethodArgumentTypeMismatchException.class)
+    public ResponseEntity<ApiError> handleTypeMismatch(
+            org.springframework.web.method.annotation.MethodArgumentTypeMismatchException ex,
+            HttpServletRequest request) {
+        return build(HttpStatus.BAD_REQUEST, "BAD_REQUEST",
+                "Invalid value for parameter '" + ex.getName() + "'", request);
+    }
 
     private ResponseEntity<ApiError> build(
             HttpStatus status, String errorCode, String message, HttpServletRequest request) {

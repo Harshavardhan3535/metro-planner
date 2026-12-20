@@ -69,7 +69,7 @@
 - Real DB graph builder: lines from line table, stops from line_station ordered by sequence, transfer edges auto-derived pairwise for shared stations.
 - RouteQueryService: resolves version/from/to; builds graph; calls RouteFinder; assembles RouteResult legs/transferPoints/counts + ASSUMED fare/time placeholders.
 - RouteController: GET /api/versions/{versionId}/route?from=&to=&mode=.
-- Alias verified: Thati chetlu = palm trees; AMRC/Google Maps usage. Treated as canonical alias.
+- Alias Thatichetlapalem/Tadichetlapalem: ASSUMPTION (MEDIUM confidence). Etymology (Thati chetlu = palm trees) + common usage suggests same neighborhood, but NOT verified against an official alignment map. Modeled as an assumed interchange. README/app label: "assumed interchange".
 - Dwaraka Nagar → New Railway Colony: Gurudwara route = 4 stops / 2 transfers; RTC route = 4 stops / 1 transfer. Tie-break selects RTC.
 - Day 14 gate ready: full engine + service + test suite.
 - Alias Thatichetlapalem/Tadichetlapalem is an ASSUMPTION (MEDIUM confidence), not verified. Modeled as assumed interchange; to be verified against DPR alignment map. README/app must label it as assumed.

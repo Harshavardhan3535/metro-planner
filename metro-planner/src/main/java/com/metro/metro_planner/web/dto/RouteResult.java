@@ -16,11 +16,13 @@ public record RouteResult(
             String lineCode,
             List<Stop> stations
     ) {}
-    public record Stop(
-            Long stationId,
-            String stationName,
-            int sequence
-    ) {}
+//    public record Stop(
+//            Long stationId,
+//            String stationName,
+//            int sequence
+//    ) {}
+    public record Stop(Long stationId, String stationName, int sequence) {}
+ // sequence = 1-based position in the overall route (not position on the line)
     public record Estimated(
             String value,
             String currency,
