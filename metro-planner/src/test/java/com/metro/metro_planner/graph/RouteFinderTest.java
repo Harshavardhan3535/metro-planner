@@ -68,6 +68,33 @@ class RouteFinderTest {
 
         assertTrue(path.isEmpty());
     }
+    
+    @Test
+    void fewestTransfers_sameLine_zeroTransfers() {
+        MetroGraph g = TestGraphs.corridorsIIAndIII();
+        GraphNode start = new GraphNode("Gurudwara", "II");
+        GraphNode end = new GraphNode("Old Post Office", "II");
+
+        List<GraphNode> path = finder.findFewestTransfers(g, start, end);
+
+        assertEquals(7, path.size());
+        assertEquals(0, totalTransferCost(g, path));
+        assertEquals(6, totalStopCost(g, path));
+    }
+
+    @Test
+    void fewestTransfers_acrossLines_oneTransfer() {
+        MetroGraph g = TestGraphs.corridorsIIAndIII();
+        GraphNode start = new GraphNode("Gurudwara", "II");
+        GraphNode end = new GraphNode("Andhra University", "III");
+
+        List<GraphNode> path = finder.findFewestTransfers(g, start, end);
+
+        assertTrue(path.contains(new GraphNode("RTC Complex", "II")));
+        assertTrue(path.contains(new GraphNode("RTC Complex", "III")));
+        assertEquals(1, totalTransferCost(g, path));
+        assertEquals(5, totalStopCost(g, path));
+    }
 
     private static int totalStopCost(MetroGraph g, List<GraphNode> path) {
         int total = 0;

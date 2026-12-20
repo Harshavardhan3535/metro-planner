@@ -170,3 +170,17 @@ When asked "How do you find fewest stops vs fewest transfers?", you can say: "I 
 
 **Q: Why keep `MetroGraph` plain Java (no Spring) at this stage?**
 **A:** To isolate algorithm bugs from framework bugs. The graph builder and BFS are pure logic — they don't need DB or Spring context to test. On Day 13 we'll wire `RouteFinder` into a Spring service, but the algorithm itself stays pure and unit-tested.
+
+## Day 10 — FEWEST_TRANSFERS
+
+**Q: How do you support two different route modes (fewest stops vs fewest transfers) on the same graph?**
+**A:** We keep the same graph structure and the same 0-1 BFS algorithm, but swap the edge weight field. `GraphEdge` carries both `stopCost` and `transferCost`. `findFewestStops` relaxes using `e.stopCost()`, while `findFewestTransfers` relaxes using `e.transferCost()`. No second graph is built.
+
+**Q: Why does 0-1 BFS still work for FEWEST_TRANSFERS?**
+**A:** Because `transferCost` is also binary: 0 for riding between stations, 1 for changing lines. 0-1 BFS requires edge weights of exactly 0 or 1, which holds here. It runs in O(V+E), faster than Dijkstra's O((V+E) log V).
+
+**Q: If two routes have the same number of transfers, does your FEWEST_TRANSFERS pick the one with fewer stops?**
+**A:** Not strictly in v1. Our 0-1 BFS minimizes transfer cost only; ties are broken by traversal order. To guarantee "fewest transfers, then fewest stops", we would store a lexicographic pair `(transfers, stops)` as the distance. We documented this as a v1 limitation; adding the pair tie-breaker is a small extension.
+
+**Q: Give a real-world case where FEWEST_STOPS and FEWEST_TRANSFERS give different answers.**
+**A:** Suppose a passenger wants to go from A to C. Route 1 is on one line: A → X → Y → C (3 stops, 0 transfers). Route 2 goes A → B (1 stop), transfer, B → C (1 stop) = 2 stops, 1 transfer. FEWEST_STOPS picks Route 2 (2 < 3), FEWEST_TRANSFERS picks Route 1 (0 < 1). Both are valid answers for different user priorities. (In our Visakhapatnam v1 network, because Corridors II and III only intersect at RTC Complex, many queries produce the same path in both modes — but the algorithm handles both.)

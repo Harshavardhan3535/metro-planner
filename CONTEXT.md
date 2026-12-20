@@ -53,3 +53,6 @@ Today's task: Day 9 — Plain Java graph builder + BFS for FEWEST_STOPS
 
 Done so far: ... Day 9 graph engine — MetroGraph + RouteFinder (0-1 BFS FEWEST_STOPS) + 5 tests on Corridors II & III
 Today's task: Day 10 — FEWEST_TRANSFERS mode using transferCost
+
+Done so far: ... Day 10 RouteFinder FEWEST_TRANSFERS + tests (10 tests green)
+Today's task: Day 11 — RouteResult DTO + GET /api/versions/{id}/route endpoint + edge cases

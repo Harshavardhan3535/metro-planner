@@ -56,3 +56,8 @@
 - Path reconstruction via `cameFrom` child->parent map; walked back and reversed.
 - `GraphNode` is a Java record so equals/hashCode work as HashMap keys.
 - Early exit valid because 0-1 BFS deque is distance-ordered.
+
+## Day 10 — FEWEST_TRANSFERS
+- Same graph, 0-1 BFS on transferCost (rides 0, transfers 1).
+- Tie-break by stops is NOT guaranteed in v1 (documented as limitation); extension: lexicographic distance (transfers, stops).
+- RouteFinder exposes findFewestStops and findFewestTransfers; both return ordered List<GraphNode>; both return empty list if no path or unknown node.
