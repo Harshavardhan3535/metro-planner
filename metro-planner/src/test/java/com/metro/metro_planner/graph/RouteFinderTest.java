@@ -205,13 +205,12 @@ class RouteFinderTest {
         assertEquals(totalStopCost(g, forward), totalStopCost(g, backward));
         assertEquals(totalTransferCost(g, forward), totalTransferCost(g, backward));
     }
-    
+
     @Test
     void fewestStops_tieBreak_fewerTransfersWinsOnEqualStops() {
         // Line A: S - M - E (2 stops, 0 transfers)
         // Line B+C: S - X (B), X - E (C)  (2 stops, 1 transfer)
-        // Route A = 2 stops 0 transfers; Route B+C = 2 stops 1 transfer
-        // Both have 2 stops -> FEWEST_STOPS tie-break should prefer A (0 transfers)
+        // Both have 2 stops -> tie-break should choose A (0 transfers)
         MetroGraph g = new MetroGraph();
         g.addEdge(new GraphNode("S","A"), new GraphNode("M","A"), 1, 0);
         g.addEdge(new GraphNode("M","A"), new GraphNode("E","A"), 1, 0);
@@ -224,16 +223,19 @@ class RouteFinderTest {
         Set<GraphNode> ends   = Set.of(new GraphNode("E","A"), new GraphNode("E","C"));
 
         List<GraphNode> path = finder.findFewestStops(g, starts, ends);
+
+        // tie-break: must pick A (0 transfers), not B+C (1 transfer)
+        assertEquals(List.of(
+                new GraphNode("S","A"), new GraphNode("M","A"), new GraphNode("E","A")), path);
         assertEquals(2, totalStopCost(g, path));
-        assertEquals(0, totalTransferCost(g, path)); // tie-break picked A
+        assertEquals(0, totalTransferCost(g, path));
     }
-    
+
     @Test
     void fewestTransfers_tieBreak_fewerStopsWinsOnEqualTransfers() {
-        // Two lines both connecting S and E directly, 0 transfers each.
-        // Line A: S - a1 - a2 - E (3 stops)
-        // Line B: S - b1 - E       (2 stops)
-        // Both routes have 0 transfers -> FEWEST_TRANSFERS tie-break should pick B (2 stops)
+        // Line A: S - a1 - a2 - E (3 stops, 0 transfers)
+        // Line B: S - b1 - E       (2 stops, 0 transfers)
+        // Both routes have 0 transfers -> tie-break should pick B (2 stops)
         MetroGraph g = new MetroGraph();
         g.addEdge(new GraphNode("S","A"), new GraphNode("a1","A"), 1, 0);
         g.addEdge(new GraphNode("a1","A"), new GraphNode("a2","A"), 1, 0);
@@ -246,8 +248,12 @@ class RouteFinderTest {
         Set<GraphNode> ends   = Set.of(new GraphNode("E","A"), new GraphNode("E","B"));
 
         List<GraphNode> path = finder.findFewestTransfers(g, starts, ends);
+
+        // tie-break: must pick B (2 stops), not A (3 stops)
+        assertEquals(List.of(
+                new GraphNode("S","B"), new GraphNode("b1","B"), new GraphNode("E","B")), path);
         assertEquals(0, totalTransferCost(g, path));
-        assertEquals(2, totalStopCost(g, path)); // tie-break picked B
+        assertEquals(2, totalStopCost(g, path));
     }
 
     private static int totalStopCost(MetroGraph g, List<GraphNode> path) {

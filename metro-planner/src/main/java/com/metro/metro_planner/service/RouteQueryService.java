@@ -171,7 +171,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
-import java.math.BigDecimal;
 import java.util.*;
 
 @Service
@@ -212,6 +211,14 @@ public class RouteQueryService {
         Set<GraphNode> ends = cg.nodesByStationId().getOrDefault(toStationId, Set.of());
         if (starts.isEmpty() || ends.isEmpty()) {
             return emptyResult(mode);
+        }
+
+        if (fromStationId.equals(toStationId)) {
+            GraphNode first = starts.stream()
+                    .sorted(Comparator.comparing(GraphNode::lineCode))
+                    .findFirst().orElse(null);
+            if (first == null) return emptyResult(mode);
+            return toResult(mode, List.of(first));
         }
 
         List<GraphNode> path = (mode == RouteMode.FEWEST_TRANSFERS)

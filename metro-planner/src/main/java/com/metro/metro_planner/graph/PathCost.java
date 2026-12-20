@@ -8,6 +8,15 @@ public record PathCost(int primary, int secondary) implements Comparable<PathCos
         return new PathCost(primary + other.primary, secondary + other.secondary);
     }
 
+//    @Override
+//    public int compareTo(PathCost o) {
+//        int c = Integer.compare(this.primary, o.primary);
+//        return c != 0 ? c : Integer.compare(this.secondary, o.secondary);
+//    }
+//    @Override
+//    public int compareTo(PathCost o) {
+//        return Integer.compare(this.primary, o.primary);
+//    }
     @Override
     public int compareTo(PathCost o) {
         int c = Integer.compare(this.primary, o.primary);

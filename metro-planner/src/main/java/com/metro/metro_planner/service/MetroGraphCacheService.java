@@ -5,6 +5,8 @@ import com.metro.metro_planner.domain.LineStation;
 import com.metro.metro_planner.graph.*;
 import com.metro.metro_planner.repository.LineRepository;
 import com.metro.metro_planner.repository.LineStationRepository;
+
+import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 
@@ -34,13 +36,17 @@ public class MetroGraphCacheService {
                         ls.getStation().getCanonicalName(),
                         ls.getSequenceNo()));
             }
-            byCode.put(l.getCode(), refs);
+            if (byCode.put(l.getCode(), refs) != null) {
+                throw new IllegalStateException("Duplicate line code in version " + versionId + ": " + l.getCode());
+            }
         }
         MetroGraphBuilder.BuildResult r = new MetroGraphBuilder().build(byCode);
         return new CachedGraph(r.graph(), r.nodesByStationId());
     }
 
+    @CacheEvict(cacheNames = "metroGraph", key = "#versionId")
     public void evict(Long versionId) {
+        // @CacheEvict handles removal; body is intentionally empty
         // manual evict if needed (publish flow will call this via @CacheEvict bean)
     }
 }
