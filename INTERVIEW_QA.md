@@ -184,3 +184,23 @@ When asked "How do you find fewest stops vs fewest transfers?", you can say: "I 
 
 **Q: Give a real-world case where FEWEST_STOPS and FEWEST_TRANSFERS give different answers.**
 **A:** Suppose a passenger wants to go from A to C. Route 1 is on one line: A → X → Y → C (3 stops, 0 transfers). Route 2 goes A → B (1 stop), transfer, B → C (1 stop) = 2 stops, 1 transfer. FEWEST_STOPS picks Route 2 (2 < 3), FEWEST_TRANSFERS picks Route 1 (0 < 1). Both are valid answers for different user priorities. (In our Visakhapatnam v1 network, because Corridors II and III only intersect at RTC Complex, many queries produce the same path in both modes — but the algorithm handles both.)
+
+## Day 11 — Route by Station (Dijkstra + tie-break)
+
+**Q: Why is the route query by station, not by (station, line) node?**
+**A:** Passengers think in stations, not lines. A query from `Gurudwara` to `RTC Complex` should let you board any line at Gurudwara and get off at any line at RTC Complex without paying fake endpoint transfers. The graph still uses line-specific nodes internally so mid-route transfers cost something, but the query layer seeds all `(startStation, line)` nodes at distance 0 (multi-source) and stops when any `(endStation, line)` is popped (multi-target). Boarding and alighting are free.
+
+**Q: Why Dijkstra now instead of 0-1 BFS?**
+**A:** Because of the tie-break and two-dimensional cost. We minimize a lexicographic pair `(primary, secondary)` — e.g. `(stops, transfers)` for FEWEST_STOPS and `(transfers, stops)` for FEWEST_TRANSFERS. Edge weights become pairs, not 0/1, so 0-1 BFS (which requires binary weights) no longer applies. Dijkstra with a `PriorityQueue` and a `PathCost.compareTo` comparator handles it cleanly. Complexity O((V+E) log V) — for our ~60 nodes / ~120 edges, sub-millisecond.
+
+**Q: How do you handle stale priority-queue entries?**
+**A:** Dijkstra's lazy-deletion: when we pop `(node, cost)`, if `cost > best.get(node)`, we skip it. Relaxed nodes may be inserted multiple times with different costs; only the smallest-cost entry matters.
+
+**Q: How does multi-source work in path reconstruction?**
+**A:** All start nodes are seeded with `cameFrom` absent (no parent). When we pop any end node, walk `cameFrom` backward until a node with no parent — that's the chosen start node. The path is reversed and returned. This handles start-station-has-multiple-lines and end-station-has-multiple-lines naturally.
+
+**Q: How do you build the graph from the database?**
+**A:** For each line in the version, fetch `line_station` rows ordered by `sequence_no`, add bidirectional `addEdge(stop_i, stop_{i+1}, stopCost=1, transferCost=0)`. Then, for every pair of lines that share a physical station (found by comparing their station-id sets), add a transfer edge `addEdge((station, line1), (station, line2), stopCost=0, transferCost=1)`. Multiple lines at one station get pairwise transfer edges — 3 lines → 3 edges at that station.
+
+**Q: Why is `PathCost` a record with `compareTo`?**
+**A:** It's a value object representing two costs lexicographically. Records give free `equals`/`hashCode`/`toString`; `compareTo` makes it sortable for the priority queue. `plus` combines two costs. The primary field is what the mode minimizes; the secondary breaks ties.

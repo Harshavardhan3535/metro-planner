@@ -62,3 +62,18 @@
 - RouteFinder refactored into findPath(..., ToIntFunction<GraphEdge>) — findFewestStops/findFewestTransfers delegate with method refs.
 - Added tests: unreachable pair → empty; unknown node in findFewestTransfers → empty.
 - Deferred to Day 11 (per graph review): query by physical station (multi-source/multi-target), station_id-based node identity, lexicographic (transfers, stops) tie-break via Dijkstra, real DB-backed builder, 3-line disagreement test.
+
+## Day 11 — Graph Engine Finalized
+- PathCost(primary, secondary) lexicographic. FEWEST_STOPS = (stops, transfers); FEWEST_TRANSFERS = (transfers, stops).
+- RouteFinder: multi-source (Set<GraphNode> starts), multi-target (Set<GraphNode> ends), Dijkstra with PriorityQueue + stale-entry skip. O((V+E) log V).
+- Real DB graph builder: lines from line table, stops from line_station ordered by sequence, transfer edges auto-derived pairwise for shared stations.
+- RouteQueryService: resolves version/from/to; builds graph; calls RouteFinder; assembles RouteResult legs/transferPoints/counts + ASSUMED fare/time placeholders.
+- RouteController: GET /api/versions/{versionId}/route?from=&to=&mode=.
+- Alias verified: Thati chetlu = palm trees; AMRC/Google Maps usage. Treated as canonical alias.
+- Dwaraka Nagar → New Railway Colony: Gurudwara route = 4 stops / 2 transfers; RTC route = 4 stops / 1 transfer. Tie-break selects RTC.
+- Day 14 gate ready: full engine + service + test suite.
+- Alias Thatichetlapalem/Tadichetlapalem is an ASSUMPTION (MEDIUM confidence), not verified. Modeled as assumed interchange; to be verified against DPR alignment map. README/app must label it as assumed.
+- Tie-break: FEWEST_STOPS compares (stops, transfers); FEWEST_TRANSFERS compares (transfers, stops). Both use PathCost.compareTo → same comparator for PQ and relaxation.
+- Priority queue: stale entries skipped when cur.cost() > best.get(node).
+- Dwaraka Nagar → New Railway Colony: via Gurudwara = 4 stops / 2 transfers; via RTC = 4 stops / 1 transfer. Tie-break picks RTC (fewer transfers). Verified.
+- Synthetic 3-line disagreement test: FEWEST_STOPS picks 4-stop / 1-transfer route; FEWEST_TRANSFERS picks 6-stop / 0-transfer route.
