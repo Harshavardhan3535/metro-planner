@@ -19,13 +19,13 @@ public class MetroGraph {
     }
 
     public List<GraphEdge> neighbors(GraphNode node) {
-        return adj.getOrDefault(node, List.of());
+        return Collections.unmodifiableList(adj.getOrDefault(node, List.of()));
     }
-
+    
     public Set<GraphNode> nodes() {
-        return adj.keySet();
+        return Collections.unmodifiableSet(adj.keySet());
     }
-
+    
     public boolean contains(GraphNode node) {
         return adj.containsKey(node);
     }

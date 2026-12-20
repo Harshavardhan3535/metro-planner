@@ -95,6 +95,31 @@ class RouteFinderTest {
         assertEquals(1, totalTransferCost(g, path));
         assertEquals(5, totalStopCost(g, path));
     }
+    
+    @Test
+    void fewestStops_unreachablePair_returnsEmpty() {
+        MetroGraph g = new MetroGraph();
+        // Component 1
+        g.addEdge(new GraphNode("A1", "A"), new GraphNode("A2", "A"), 1, 0);
+        // Disconnected component 2
+        g.addEdge(new GraphNode("B1", "B"), new GraphNode("B2", "B"), 1, 0);
+
+        List<GraphNode> path = finder.findFewestStops(
+                g, new GraphNode("A1", "A"), new GraphNode("B2", "B"));
+
+        assertTrue(path.isEmpty());
+    }
+
+    @Test
+    void fewestTransfers_unknownNode_returnsEmpty() {
+        MetroGraph g = TestGraphs.corridorsIIAndIII();
+        GraphNode unknown = new GraphNode("NoSuchStation", "II");
+        GraphNode end = new GraphNode("Old Post Office", "II");
+
+        List<GraphNode> path = finder.findFewestTransfers(g, unknown, end);
+
+        assertTrue(path.isEmpty());
+    }
 
     private static int totalStopCost(MetroGraph g, List<GraphNode> path) {
         int total = 0;
