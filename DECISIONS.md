@@ -42,3 +42,11 @@
 - Continue Planned Metro Journey Planner (do not switch to college complaint system).
 - Reason: verified domain data (AMRC source, DDL, importer), working security + read APIs, unique features (versions, compare, route search) still ahead in Days 8–20. Switching now would waste 7 days of verified work.
 - Next: Day 8–14 graph engine (BFS, transfers) guided; then minimal React + deploy so a basic version is live early.
+
+
+## Day 8 — Graph Model Decision
+- Node = (station, line) pair, not physical station. Allows tracking line changes.
+- Edges = consecutive stops along a line, bidirectional, stopCost=1, transferCost=0.
+- Transfer edge = same physical station, different line: stopCost=0, transferCost=1.
+- Alias (Thatichetlapalem III -> Tadichetlapalem I) modeled as transfer edge between lines at that station.
+- Mode FEWEST_STOPS minimizes sum(stopCost); FEWEST_TRANSFERS minimizes sum(transferCost). Expected O(V+E) per query.

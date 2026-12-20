@@ -46,3 +46,7 @@ Known issues: OneDrive old folder points to separate dsa-java repo (ignore/delet
 
 Done so far: Day 0 tools/accounts; Day 1 v1_data.csv; Day 2 ER + decisions; Day 3 Spring Boot 4.0.10 scaffold + Neon + git push; Day 4 Flyway V1 (11 tables) + JPA entities + validate; Day 5 idempotent CSV importer (54 stations, 58 line_stations, 1 alias); Day 6 JWT auth + BCrypt + roles + review gate fixes; Day 7 public read APIs + pagination + unified ApiError shape + Postman + checkpoint decision
 Today's task: Day 8 — graph modelling on paper (no code)
+
+
+Done so far: ... Day 7 read APIs + error shape; Day 8 graph model on paper (node = station-on-line, edge = consecutive stops bidirectional, transfer = edge between same station on diff lines, alias links III to I)
+Today's task: Day 9 — Plain Java graph builder + BFS for FEWEST_STOPS
