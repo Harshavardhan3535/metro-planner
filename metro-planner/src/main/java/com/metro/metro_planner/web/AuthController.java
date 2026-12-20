@@ -30,12 +30,17 @@ public class AuthController {
     @PostMapping("/register")
     public ResponseEntity<UserDto> register(@Valid @RequestBody RegisterRequest req) {
     	String email = req.email().trim().toLowerCase(java.util.Locale.ROOT);
+    	String rawPassword = req.password();
+    	if (rawPassword.getBytes(java.nio.charset.StandardCharsets.UTF_8).length > 72) {
+    	    throw new org.springframework.web.server.ResponseStatusException(
+    	            HttpStatus.BAD_REQUEST, "Password exceeds 72 bytes (UTF-8)");
+    	}
         if (userRepo.findByEmail(email).isPresent()) {
             return ResponseEntity.status(HttpStatus.CONFLICT).build();
         }
         AppUser saved = userRepo.save(new AppUser(
                 email,
-                passwordEncoder.encode(req.password()),
+                passwordEncoder.encode(rawPassword),
                 AppUser.Role.PASSENGER
         ));
         return ResponseEntity.status(HttpStatus.CREATED)

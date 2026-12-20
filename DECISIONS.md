@@ -21,6 +21,11 @@
   - Missing JWT_SECRET at startup → startup fails with unresolved placeholder (fail-fast)
   - Eclipse needed full stop+Run after SecurityConfig/JwtAuthenticationFilter edits to pick up changes; hot-swap silently kept old classes
   - Expired token (temporary -Djwt.expiration=2000, wait 3s) → /api/auth/me → 401 with ApiError shape ✅
+  - 72+ byte UTF-8 password (30 Telugu chars, 90 bytes) at register → 400 BAD_REQUEST "Password exceeds 72 bytes (UTF-8)" ✅
+  - DB failure mock (DataAccessResourceFailureException + CannotCreateTransactionException) → 503 in both cases ✅ (2 Mockito tests pass; ./mvnw clean test → Tests run: 3, Failures: 0, Errors: 0)
+  - Mixed-case rows: 0 (SELECT count(*) FROM app_user WHERE email <> lower(email) = 0) — DB clean
+  - log.error: filter logs only exception class name, no token/password
+  - Default context test (MetroPlannerApplicationTests) neutralized to a placeholder until Day 29 (@SpringBootTest with test profile)
 - Decision:
   1. AdminSeeder uses @Value("${ADMIN_EMAIL:}") and @Value("${ADMIN_PASSWORD:}") — works with Eclipse -D and Render env vars.
   2. JwtAuthenticationFilter catches JwtException | IllegalArgumentException | UsernameNotFoundException → anonymous/401; DataAccessException → 503 JSON written directly in filter (not via /error).
