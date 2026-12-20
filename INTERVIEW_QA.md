@@ -146,3 +146,27 @@ When asked "How do you find fewest stops vs fewest transfers?", you can say: "I 
 
 **Q: How do transfer costs differ from stop costs when finding a route?**
 **A:** For `FEWEST_STOPS`, a normal ride edge costs `1` and a transfer edge costs `0` (walking across the platform doesn't add a station stop). For `FEWEST_TRANSFERS`, a normal ride edge costs `0` and a transfer edge costs `1`. Because we have two cost fields on `GraphEdge`, we can run the same graph structure for both modes.
+
+
+## Graph Engine: BFS & 0-1 BFS (Day 9)
+
+**Q: Why use 0-1 BFS instead of plain BFS for FEWEST_STOPS?**
+**A:** Edge weights are 0 (transfers) and 1 (rides). Plain BFS treats all edges as equal, so it can pop a node with higher stopCost before a 0-cost update arrives. 0-1 BFS uses a deque — 0-cost edges go to the front, 1-cost to the back — keeping the queue ordered by distance. It guarantees minimum total stopCost in O(V + E), faster than Dijkstra's O((V+E) log V).
+
+**Q: How does early exit work in 0-1 BFS?**
+**A:** Because the deque is ordered by distance, the first time we pop a node, its distance is final. So when we pop `end`, no later path can beat it — we can break. If we wanted to be extra safe we could process the whole queue, but it's unnecessary.
+
+**Q: How does path reconstruction work?**
+**A:** Keep a `cameFrom` map: child -> parent. When `end` is reached, walk backwards via `cameFrom` to `start`, collect nodes, then `Collections.reverse`. If `end` isn't in `cameFrom`, there was no path — return empty.
+
+**Q: Why does `GraphNode` being a Java `record` matter for HashMap/Set?**
+**A:** Records auto-generate `equals()` and `hashCode()` based on all components. So `new GraphNode("RTC Complex","II")` equals any other instance with the same station+line. That's essential because we use GraphNode as a Map key for `dist` and `cameFrom`, and as a Set element for visited nodes.
+
+**Q: Why do we split RTC Complex into II and III nodes in the graph?**
+**A:** A single "RTC Complex" node would make the transfer free (0 cost) — the router couldn't tell you changed lines. Splitting into `(RTC Complex, II)` and `(RTC Complex, III)` with an explicit transfer edge lets us attach separate stopCost and transferCost, which is the whole point of FEWEST_TRANSFERS and FEWEST_STOPS being different modes.
+
+**Q: What's the counterexample where plain BFS would pick a more expensive path?**
+**A:** Suppose at node A there's a 0-cost transfer to B, and B has a 1-cost ride to C; while A also has a 1-cost ride to D, and D has a 1-cost ride to C. Plain BFS could enqueue C via A→D→C (distance 2) before processing A→B (distance 0+1=1) — because BFS's queue ordering doesn't account for edge weight. 0-1 BFS always dequeues the lower-distance node first, so it finds cost 1. (For our metro graph, transfers = 0 stopCost, so plain BFS could choose a route with more actual station stops if it happened to enter a 1-cost chain first.)
+
+**Q: Why keep `MetroGraph` plain Java (no Spring) at this stage?**
+**A:** To isolate algorithm bugs from framework bugs. The graph builder and BFS are pure logic — they don't need DB or Spring context to test. On Day 13 we'll wire `RouteFinder` into a Spring service, but the algorithm itself stays pure and unit-tested.

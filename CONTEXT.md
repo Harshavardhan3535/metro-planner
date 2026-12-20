@@ -50,3 +50,6 @@ Today's task: Day 8 — graph modelling on paper (no code)
 
 Done so far: ... Day 7 read APIs + error shape; Day 8 graph model on paper (node = station-on-line, edge = consecutive stops bidirectional, transfer = edge between same station on diff lines, alias links III to I)
 Today's task: Day 9 — Plain Java graph builder + BFS for FEWEST_STOPS
+
+Done so far: ... Day 9 graph engine — MetroGraph + RouteFinder (0-1 BFS FEWEST_STOPS) + 5 tests on Corridors II & III
+Today's task: Day 10 — FEWEST_TRANSFERS mode using transferCost

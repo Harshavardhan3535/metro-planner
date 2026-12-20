@@ -38,7 +38,7 @@
   - Timing side-channel: unknown email returns faster than wrong password (skips BCrypt). Accepted for v1; noted under README limitations (no rate limiting).
   - Locale: lowercasing uses Locale.ROOT to avoid Turkish-locale surprises.
 
-  ## Day 7 — Checkpoint Decision
+## Day 7 — Checkpoint Decision
 - Continue Planned Metro Journey Planner (do not switch to college complaint system).
 - Reason: verified domain data (AMRC source, DDL, importer), working security + read APIs, unique features (versions, compare, route search) still ahead in Days 8–20. Switching now would waste 7 days of verified work.
 - Next: Day 8–14 graph engine (BFS, transfers) guided; then minimal React + deploy so a basic version is live early.
@@ -50,3 +50,9 @@
 - Transfer edge = same physical station, different line: stopCost=0, transferCost=1.
 - Alias (Thatichetlapalem III -> Tadichetlapalem I) modeled as transfer edge between lines at that station.
 - Mode FEWEST_STOPS minimizes sum(stopCost); FEWEST_TRANSFERS minimizes sum(transferCost). Expected O(V+E) per query.
+
+## Day 9 — BFS Algorithm Choice
+- FEWEST_STOPS uses 0-1 BFS (Deque, addFirst for stopCost=0, addLast for stopCost=1). O(V+E).
+- Path reconstruction via `cameFrom` child->parent map; walked back and reversed.
+- `GraphNode` is a Java record so equals/hashCode work as HashMap keys.
+- Early exit valid because 0-1 BFS deque is distance-ordered.
