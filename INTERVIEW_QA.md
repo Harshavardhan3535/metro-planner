@@ -121,3 +121,28 @@ Answer: A single pass that assumes ordering breaks. Safer: two-pass (create all 
 
 **Q: Why is `/api/auth/me` still 401 without token even though `/api/auth/login` is public?**
 **A:** Only `/api/auth/register` and `/api/auth/login` are `permitAll`; everything else including `/api/auth/me` falls under `anyRequest().authenticated()`. Public read endpoints are only `GET /api/cities/**` and `GET /api/versions/**`. Narrow rules are safer than permitAll on a whole prefix.
+
+
+Why this is gold for interviews:
+When asked "How do you find fewest stops vs fewest transfers?", you can say: "I build the graph with nodes as (station, line) pairs and two edge types. For FEWEST_STOPS, I run BFS where normal edges cost 1 and transfer edges cost 0 (or 0.5/0). For FEWEST_TRANSFERS, I use 0-1 BFS or Dijkstra where normal edges cost 0 and transfer edges cost 1. Because transfer edges have 0 stop cost, the user doesn't pay extra 'stops' for walking across the platform."
+
+
+## Graph Modelling (Day 8)
+
+**Q: In your route-finding graph, what is a node and what is an edge?**
+**A:** A node is a **station-on-a-specific-line** (e.g., `CorridorII:RTC Complex` and `CorridorIII:RTC Complex` are two separate nodes). An edge is either a normal ride between two consecutive stops on the same line (bidirectional), or a transfer edge connecting two line-nodes at the same physical station. Keeping the line in the node identity allows us to track when a passenger changes corridors and apply a transfer cost.
+
+**Q: Why didn't you just make one node per physical station (e.g., one "RTC Complex" node)?**
+**A:** If RTC Complex were a single shared node, the algorithm wouldn't know when a passenger switched lines. A route hopping from Corridor II to III would look like 0 transfers, breaking the `FEWEST_TRANSFERS` mode. By splitting interchanges into line-specific nodes connected by a transfer edge, we can cleanly separate "stop cost" (riding between stations) from "transfer cost" (changing platforms).
+
+**Q: How do you represent direction, and why?**
+**A:** Metro lines are bidirectional, so every consecutive stop pair gets two directed edges (`A -> B` and `B -> A`). In the `MetroGraph.addEdge()` builder method, we add the forward edge and immediately add the reverse edge, so we never have to manually add both directions.
+
+**Q: How do you model a station alias (like Tadichetlapalem vs Thatichetlapalem)?**
+**A:** Since the alias connects Corridor III's start to Corridor I, we treat it as a physical interchange/transfer edge between the two line-specific nodes (`C3:Thatichetlapalem` → `C1:Tadichetlapalem`) with `stopCost = 0` and `transferCost = 1`. This connects the two corridors in the graph without creating a duplicate station.
+
+**Q: What is the time complexity of BFS on this graph, and what are V and E?**
+**A:** Standard BFS is **O(V + E)**. Here, `V` is the number of station-on-line nodes (~58–60 for Visakhapatnam's 54 unique stations), and `E` is the number of adjacent-stop edges (~112–116 directed ride edges) plus the transfer edges (2–3 for interchanges). Because every node and edge is visited once, it's linear in the graph size.
+
+**Q: How do transfer costs differ from stop costs when finding a route?**
+**A:** For `FEWEST_STOPS`, a normal ride edge costs `1` and a transfer edge costs `0` (walking across the platform doesn't add a station stop). For `FEWEST_TRANSFERS`, a normal ride edge costs `0` and a transfer edge costs `1`. Because we have two cost fields on `GraphEdge`, we can run the same graph structure for both modes.
