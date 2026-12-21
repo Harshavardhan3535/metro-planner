@@ -78,9 +78,9 @@
 - Dwaraka Nagar → New Railway Colony: via Gurudwara = 4 stops / 2 transfers; via RTC = 4 stops / 1 transfer. Tie-break picks RTC (fewer transfers). Verified.
 - Synthetic 3-line disagreement test: FEWEST_STOPS picks 4-stop / 1-transfer route; FEWEST_TRANSFERS picks 6-stop / 0-transfer route.
 
-## Day 12 — Cache + test hardening
-- Cache proof: MetroGraphCacheServiceCacheTest uses a tiny Spring context (@EnableCaching + ConcurrentMapCacheManager) + Mockito verify. Second getGraph(1L) call does not re-query lineRepo (verify times(1)).
-- RouteQueryService status tests (Mockito): DRAFT → 403, city mismatch → 400, unknown station → 404, unknown version → 404, same-station → single-stop result.
-- Manual: POST /api/versions/1/route → 405; POST /api/auth/register malformed JSON → 400 (handled by HttpMessageNotReadableException handler, added if needed).
-- Distance mode (original Day 12) skipped: CSV has no per-station distances. Documented in README limitations under Future Work.
-- Build tip: ./mvnw clean test is source of truth; Eclipse auto-build can clash with target/. If Eclipse misbehaves, Maven → Update Project.
+## Day 12 — Status tests + method handling
+- RouteQueryServiceTest helpers use doReturn().when() to avoid nested stubbing (UnfinishedStubbingException fixed).
+- Added HttpRequestMethodNotSupportedException handler → 405; HttpMediaTypeNotSupportedException → 415.
+- Manual: POST /api/versions/1/route → 405; POST /api/auth/register malformed JSON → 400; validation error → 400; missing from → 400; invalid mode → 400; /api/does-not-exist with token → 404; same-station → 200.
+- SecurityConfig: permitAll on /api/versions/** and /api/cities/** (all methods) so 405 surfaces for wrong-method requests to read paths. Will narrow back to GET + admin-specific rules on Day 15.
+- ./mvnw clean test → 31 tests, 0 failures, BUILD SUCCESS.
