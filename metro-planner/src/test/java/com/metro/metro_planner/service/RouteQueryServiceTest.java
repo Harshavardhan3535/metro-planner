@@ -14,6 +14,7 @@ import java.util.Optional;
 import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.Mockito.*;
 
 class RouteQueryServiceTest {
@@ -25,24 +26,27 @@ class RouteQueryServiceTest {
 
     private PlanVersion version(PlanVersion.Status status, long cityId) {
         City c = mock(City.class);
-        when(c.getId()).thenReturn(cityId);
+        doReturn(cityId).when(c).getId();
         PlanVersion v = mock(PlanVersion.class);
-        when(v.getStatus()).thenReturn(status);
-        when(v.getCity()).thenReturn(c);
+        doReturn(status).when(v).getStatus();
+        doReturn(c).when(v).getCity();
         return v;
     }
+
     private Station station(long id, long cityId) {
         Station s = mock(Station.class);
-        when(s.getId()).thenReturn(id);
+        doReturn(id).when(s).getId();
         City c = mock(City.class);
-        when(c.getId()).thenReturn(cityId);
-        when(s.getCity()).thenReturn(c);
+        doReturn(cityId).when(c).getId();
+        doReturn(c).when(s).getCity();
         return s;
     }
 
     @Test
     void draftVersion_returns403() {
-        when(versionRepo.findById(1L)).thenReturn(Optional.of(version(PlanVersion.Status.DRAFT, 1L)));
+        PlanVersion v = version(PlanVersion.Status.DRAFT, 1L);
+        when(versionRepo.findById(1L)).thenReturn(Optional.of(v));
+
         ResponseStatusException ex = assertThrows(ResponseStatusException.class,
                 () -> svc.findRoute(1L, 10L, 11L, RouteMode.FEWEST_STOPS));
         assertEquals(HttpStatus.FORBIDDEN, ex.getStatusCode());
@@ -50,9 +54,13 @@ class RouteQueryServiceTest {
 
     @Test
     void stationFromDifferentCity_returns400() {
-        when(versionRepo.findById(1L)).thenReturn(Optional.of(version(PlanVersion.Status.PUBLISHED, 1L)));
-        when(stationRepo.findById(10L)).thenReturn(Optional.of(station(10L, 1L)));
-        when(stationRepo.findById(11L)).thenReturn(Optional.of(station(11L, 2L))); // different city
+        PlanVersion v = version(PlanVersion.Status.PUBLISHED, 1L);
+        Station from = station(10L, 1L);
+        Station to = station(11L, 2L);
+        when(versionRepo.findById(1L)).thenReturn(Optional.of(v));
+        when(stationRepo.findById(10L)).thenReturn(Optional.of(from));
+        when(stationRepo.findById(11L)).thenReturn(Optional.of(to));
+
         ResponseStatusException ex = assertThrows(ResponseStatusException.class,
                 () -> svc.findRoute(1L, 10L, 11L, RouteMode.FEWEST_STOPS));
         assertEquals(HttpStatus.BAD_REQUEST, ex.getStatusCode());
@@ -60,8 +68,10 @@ class RouteQueryServiceTest {
 
     @Test
     void unknownStation_returns404() {
-        when(versionRepo.findById(1L)).thenReturn(Optional.of(version(PlanVersion.Status.PUBLISHED, 1L)));
+        PlanVersion v = version(PlanVersion.Status.PUBLISHED, 1L);
+        when(versionRepo.findById(1L)).thenReturn(Optional.of(v));
         when(stationRepo.findById(10L)).thenReturn(Optional.empty());
+
         ResponseStatusException ex = assertThrows(ResponseStatusException.class,
                 () -> svc.findRoute(1L, 10L, 11L, RouteMode.FEWEST_STOPS));
         assertEquals(HttpStatus.NOT_FOUND, ex.getStatusCode());
@@ -70,6 +80,7 @@ class RouteQueryServiceTest {
     @Test
     void unknownVersion_returns404() {
         when(versionRepo.findById(999L)).thenReturn(Optional.empty());
+
         ResponseStatusException ex = assertThrows(ResponseStatusException.class,
                 () -> svc.findRoute(999L, 10L, 11L, RouteMode.FEWEST_STOPS));
         assertEquals(HttpStatus.NOT_FOUND, ex.getStatusCode());
@@ -77,13 +88,16 @@ class RouteQueryServiceTest {
 
     @Test
     void sameStation_returnsSingleStopResult() {
-        when(versionRepo.findById(1L)).thenReturn(Optional.of(version(PlanVersion.Status.PUBLISHED, 1L)));
-        when(stationRepo.findById(10L)).thenReturn(Optional.of(station(10L, 1L)));
+        PlanVersion v = version(PlanVersion.Status.PUBLISHED, 1L);
+        Station s = station(10L, 1L);
+        when(versionRepo.findById(1L)).thenReturn(Optional.of(v));
+        when(stationRepo.findById(10L)).thenReturn(Optional.of(s));
+
         MetroGraph g = new MetroGraph();
         GraphNode a1 = new GraphNode("Station A", "I");
         g.addEdge(a1, new GraphNode("Station B", "I"), 1, 0);
         CachedGraph cg = new CachedGraph(g, Map.of(10L, Set.of(a1)));
-        when(cache.getGraph(1L)).thenReturn(cg);
+        when(cache.getGraph(anyLong())).thenReturn(cg);
 
         var res = svc.findRoute(1L, 10L, 10L, RouteMode.FEWEST_STOPS);
         assertEquals(1, res.legs().size());
