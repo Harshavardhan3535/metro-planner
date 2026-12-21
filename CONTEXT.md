@@ -58,3 +58,6 @@ Today's task: Day 11 — RouteResult DTO + GET /api/versions/{id}/route endpoint
 
 Done so far: ... Day 11 multi-source/multi-target Dijkstra (PathCost), DB graph builder, RouteQueryService + RouteResult + /route endpoint, 15 tests
 Today's task: Day 12 — Spring Cache for graph per version + fare/time settings + complexity notes
+
+Done so far: ... Day 12 cache + status tests; 31 tests green; distance mode deferred; Day 13 fare/time settings next
+Today's task: Day 13 — fare_rule + travel_time_setting tables → real estimated fare/time in RouteResult; Stop.stationId enrichment
