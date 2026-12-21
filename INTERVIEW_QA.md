@@ -204,3 +204,20 @@ When asked "How do you find fewest stops vs fewest transfers?", you can say: "I 
 
 **Q: Why is `PathCost` a record with `compareTo`?**
 **A:** It's a value object representing two costs lexicographically. Records give free `equals`/`hashCode`/`toString`; `compareTo` makes it sortable for the priority queue. `plus` combines two costs. The primary field is what the mode minimizes; the secondary breaks ties.
+
+## Day 13 — Fare & Travel-time Estimates
+
+**Q: Why do you have a `fare_rule` table instead of hard-coding fares?**
+**A:** No official fare exists for the planned Visakhapatnam network. We seed example slab amounts marked `source = ASSUMED` and allow admin editing (Day 15+). This keeps the estimation editable and honest: the app clearly says "Estimated fare — assumption, not official."
+
+**Q: How does `estimateFare` pick an amount?**
+**A:** It looks at `totalStops` and finds the `fare_rule` row where `min_stops <= totalStops <= max_stops`, returns `amount` with the currency from that row. If no slab matches (e.g. more stops than the last slab's max), we fall back to the last slab's amount; if there are no rules at all, fare = `0.00`. Every returned fare has `basis = "ASSUMED"` and a note that says it's an assumption.
+
+**Q: How does the time estimate work?**
+**A:** `totalStops * minutesPerStop + totalTransfers * minutesPerTransfer`, read from the `travel_time_setting` row for the version. Defaults are 3 min/stop and 5 min/transfer if the row is missing. The result carries `basis = "ASSUMED"` and a note.
+
+**Q: Where does `Stop.stationId` come from now?**
+**A:** `CachedGraph.nodesByStationId` maps `stationId → Set<GraphNode>`. In `toResult`, we build a reverse index `GraphNode → stationId` once, then for each path node look it up and set the Stop's stationId. Before Day 13, Stop had only the station name; now the client gets the station id for linking to station detail pages.
+
+**Q: Why is `Stop.sequence` continuous across legs (1..n) and not 1..leg_length per leg?**
+**A:** `sequence` is the user-facing position in the whole journey. On the schematic diagram (Day 25), stops are listed top-to-bottom in overall order. If the user sees `1, 2, 3` on leg 1 and `4, 5` on leg 2, the transfer point at end of leg 1 shows stop 3 and start of leg 2 shows stop 4 — continuous and easy to count.

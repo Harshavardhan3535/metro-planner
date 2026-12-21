@@ -61,3 +61,5 @@ Today's task: Day 12 — Spring Cache for graph per version + fare/time settings
 
 Done so far: ... Day 12 cache + status tests; 31 tests green; distance mode deferred; Day 13 fare/time settings next
 Today's task: Day 13 — fare_rule + travel_time_setting tables → real estimated fare/time in RouteResult; Stop.stationId enrichment
+
+Today's task: Day 14 — admin: version lifecycle (DRAFT/PUBLISHED), clone to SCENARIO, station/alias/line CRUD on drafts, publish with validation, audit log

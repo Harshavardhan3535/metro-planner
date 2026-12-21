@@ -84,3 +84,12 @@
 - Manual: POST /api/versions/1/route → 405; POST /api/auth/register malformed JSON → 400; validation error → 400; missing from → 400; invalid mode → 400; /api/does-not-exist with token → 404; same-station → 200.
 - SecurityConfig: permitAll on /api/versions/** and /api/cities/** (all methods) so 405 surfaces for wrong-method requests to read paths. Will narrow back to GET + admin-specific rules on Day 15.
 - ./mvnw clean test → 31 tests, 0 failures, BUILD SUCCESS.
+
+## Day 13 — Fare & travel-time settings
+- SettingsSeeder seeds v1 defaults: fare_rule slabs (1-3=15, 4-8=25, 9-15=35, 16+=45 INR) and travel_time_setting (3 min/stop, 5 min/transfer). All marked source = ASSUMED with notes ("example slab by stop count — assumption").
+- RouteQueryService.estimateFare: finds slab where min_stops <= totalStops <= max_stops; falls back to last slab if no match; empty if no rules (0.00).
+- estimateTime: totalStops * minutesPerStop + totalTransfers * minutesPerTransfer from TravelTimeSetting; defaults 3/5 if settings missing.
+- RouteResult.Estimated now filled with real BigDecimal fare and integer minutes; basis = "ASSUMED", notes state "assumption, not official".
+- Stop.stationId filled from CachedGraph.nodesByStationId via reverse-index; Stop.stationName stays.
+- RouteQueryService constructor now takes FareRuleRepository + TravelTimeSettingRepository.
+- Tests: EstimateTest (3 tests) — fare slab 4-stops=25, time 4-stops*3min=12, stationId fill. Full suite: 34 tests, 0 failures.
