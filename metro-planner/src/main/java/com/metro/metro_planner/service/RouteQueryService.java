@@ -171,6 +171,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.math.BigDecimal;
 import java.util.*;
 
 @Service
@@ -179,14 +180,20 @@ public class RouteQueryService {
     private final PlanVersionRepository versionRepo;
     private final StationRepository stationRepo;
     private final MetroGraphCacheService graphCache;
+    private final FareRuleRepository fareRepo;
+    private final TravelTimeSettingRepository timeRepo;
     private final RouteFinder finder = new RouteFinder();
 
     public RouteQueryService(PlanVersionRepository versionRepo,
                              StationRepository stationRepo,
-                             MetroGraphCacheService graphCache) {
+                             MetroGraphCacheService graphCache,
+                             FareRuleRepository fareRepo,
+                             TravelTimeSettingRepository timeRepo) {
         this.versionRepo = versionRepo;
         this.stationRepo = stationRepo;
         this.graphCache = graphCache;
+        this.fareRepo = fareRepo;
+        this.timeRepo = timeRepo;
     }
 
     @Transactional(readOnly = true)
@@ -218,7 +225,7 @@ public class RouteQueryService {
                     .sorted(Comparator.comparing(GraphNode::lineCode))
                     .findFirst().orElse(null);
             if (first == null) return emptyResult(mode);
-            return toResult(mode, List.of(first));
+            return toResult(mode, List.of(first), cg, versionId);
         }
 
         List<GraphNode> path = (mode == RouteMode.FEWEST_TRANSFERS)
@@ -227,10 +234,17 @@ public class RouteQueryService {
 
         if (path.isEmpty()) return emptyResult(mode);
 
-        return toResult(mode, path);
+        return toResult(mode, path, cg, versionId);
     }
 
-    private RouteResult toResult(RouteMode mode, List<GraphNode> path) {
+    private RouteResult toResult(RouteMode mode, List<GraphNode> path, CachedGraph cg, Long versionId) {
+        Map<GraphNode, Long> nodeToStationId = new HashMap<>();
+        for (Map.Entry<Long, Set<GraphNode>> e : cg.nodesByStationId().entrySet()) {
+            for (GraphNode n : e.getValue()) {
+                nodeToStationId.put(n, e.getKey());
+            }
+        }
+
         List<RouteResult.Leg> legs = new ArrayList<>();
         List<String> transferPoints = new ArrayList<>();
         int totalStops = 0, totalTransfers = 0;
@@ -240,32 +254,69 @@ public class RouteQueryService {
         int sequence = 1;
         for (int i = 0; i < path.size(); i++) {
             GraphNode n = path.get(i);
+            Long sid = nodeToStationId.get(n);
             if (currentLine == null) {
                 currentLine = n.lineCode();
-                currentLeg.add(new RouteResult.Stop(null, n.stationName(), sequence++));
+                currentLeg.add(new RouteResult.Stop(sid, n.stationName(), sequence++));
             } else if (n.lineCode().equals(currentLine)) {
-                currentLeg.add(new RouteResult.Stop(null, n.stationName(), sequence++));
+                currentLeg.add(new RouteResult.Stop(sid, n.stationName(), sequence++));
                 if (i > 0) totalStops++;
             } else {
                 transferPoints.add(path.get(i - 1).stationName());
                 legs.add(new RouteResult.Leg(currentLine, currentLeg));
                 currentLine = n.lineCode();
                 currentLeg = new ArrayList<>();
-                currentLeg.add(new RouteResult.Stop(null, n.stationName(), sequence++));
+                currentLeg.add(new RouteResult.Stop(sid, n.stationName(), sequence++));
                 totalTransfers++;
             }
         }
         if (!currentLeg.isEmpty()) legs.add(new RouteResult.Leg(currentLine, currentLeg));
 
-        return new RouteResult(
-                mode.name(),
-                legs,
-                transferPoints,
-                totalStops,
-                totalTransfers,
-                new RouteResult.Estimated("ASSUMED", "INR", "ASSUMED", "estimated fare — assumption"),
-                new RouteResult.Estimated("ASSUMED", "MIN", "ASSUMED", "estimated travel time — assumption")
-        );
+        RouteResult.Estimated fare = estimateFare(versionId, totalStops);
+        RouteResult.Estimated time = estimateTime(versionId, totalStops, totalTransfers);
+
+        return new RouteResult(mode.name(), legs, transferPoints, totalStops, totalTransfers, fare, time);
+    }
+
+    private RouteResult.Estimated estimateFare(Long versionId, int totalStops) {
+        String note = "Estimated fare — assumption; no official fare published";
+        if (totalStops == 0) {
+            return new RouteResult.Estimated("0.00", "INR", "ASSUMED", note);
+        }
+        List<FareRule> rules = fareRepo.findByVersionIdOrderByMinStopsAsc(versionId);
+        BigDecimal amount = null;
+        String currency = "INR";
+        for (FareRule rule : rules) {
+            if (totalStops >= rule.getMinStops() && totalStops <= rule.getMaxStops()) {
+                amount = rule.getAmount();
+                currency = rule.getCurrency();
+                break;
+            }
+        }
+        if (amount == null) {
+            // fallback: last slab amount (largest stops) if no match
+            if (!rules.isEmpty()) {
+                amount = rules.get(rules.size() - 1).getAmount();
+                currency = rules.get(rules.size() - 1).getCurrency();
+            } else {
+                amount = BigDecimal.ZERO;
+            }
+        }
+        return new RouteResult.Estimated(amount.setScale(2).toPlainString(), currency, "ASSUMED", note);
+    }
+
+    private RouteResult.Estimated estimateTime(Long versionId, int totalStops, int totalTransfers) {
+        int minPerStop = 3;
+        int minPerTransfer = 5;
+        var opt = timeRepo.findByVersionId(versionId);
+        if (opt.isPresent()) {
+            minPerStop = opt.get().getMinutesPerStop();
+            minPerTransfer = opt.get().getMinutesPerTransfer();
+        }
+        int minutes = totalStops * minPerStop + totalTransfers * minPerTransfer;
+        return new RouteResult.Estimated(String.valueOf(minutes), "MIN", "ASSUMED",
+                "Estimated time: " + minPerStop + " min/stop + " + minPerTransfer +
+                        " min/transfer (assumption)");
     }
 
     private RouteResult emptyResult(RouteMode mode) {

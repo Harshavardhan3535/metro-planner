@@ -8,6 +8,8 @@ import com.metro.metro_planner.web.dto.RouteMode;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
+import com.metro.metro_planner.repository.FareRuleRepository;
+import com.metro.metro_planner.repository.TravelTimeSettingRepository;
 
 import java.util.Map;
 import java.util.Optional;
@@ -22,7 +24,9 @@ class RouteQueryServiceTest {
     private final PlanVersionRepository versionRepo = mock(PlanVersionRepository.class);
     private final StationRepository stationRepo = mock(StationRepository.class);
     private final MetroGraphCacheService cache = mock(MetroGraphCacheService.class);
-    private final RouteQueryService svc = new RouteQueryService(versionRepo, stationRepo, cache);
+    private final FareRuleRepository fareRepo = mock(FareRuleRepository.class);
+    private final TravelTimeSettingRepository timeRepo = mock(TravelTimeSettingRepository.class);
+    private final RouteQueryService svc = new RouteQueryService(versionRepo, stationRepo, cache, fareRepo, timeRepo);
 
     private PlanVersion version(PlanVersion.Status status, long cityId) {
         City c = mock(City.class);
@@ -98,6 +102,10 @@ class RouteQueryServiceTest {
         g.addEdge(a1, new GraphNode("Station B", "I"), 1, 0);
         CachedGraph cg = new CachedGraph(g, Map.of(10L, Set.of(a1)));
         when(cache.getGraph(anyLong())).thenReturn(cg);
+
+        // NEW — prevent NPE inside estimateFare/estimateTime when no settings exist
+        when(fareRepo.findByVersionIdOrderByMinStopsAsc(anyLong())).thenReturn(java.util.List.of());
+        when(timeRepo.findByVersionId(anyLong())).thenReturn(java.util.Optional.empty());
 
         var res = svc.findRoute(1L, 10L, 10L, RouteMode.FEWEST_STOPS);
         assertEquals(1, res.legs().size());
