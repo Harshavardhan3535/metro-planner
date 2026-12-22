@@ -93,3 +93,14 @@
 - Stop.stationId filled from CachedGraph.nodesByStationId via reverse-index; Stop.stationName stays.
 - RouteQueryService constructor now takes FareRuleRepository + TravelTimeSettingRepository.
 - Tests: EstimateTest (3 tests) — fare slab 4-stops=25, time 4-stops*3min=12, stationId fill. Full suite: 34 tests, 0 failures.
+
+## Day 14 — Version lifecycle + audit
+- Clone: copies lines + line_stations + fare_rule + travel_time_setting. Origin SCENARIO. Status DRAFT. New label must be unique per city (409 on duplicate).
+- Publish: validates every line has >=2 stations and continuous sequence_no starting at 1; sets status PUBLISHED + publishedAt; evicts metroGraph cache; audit logs PUBLISH_VERSION.
+- Immutability: AdminVersionService.assertDraft(version) throws 409 for any edit attempt on PUBLISHED version (used by Day 15 CRUD endpoints).
+- Optimistic locking: PlanVersion has @Version row_version. Concurrent publish/publish → 409 (OptimisticLockException mapped by GlobalExceptionHandler later; for now, the "already PUBLISHED" guard catches it).
+- Audit log: every admin mutation calls AuditLogService.record(userId, action, entityType, entityId, versionId, details). Endpoint GET /api/admin/audit paginated by createdAt desc, optional versionId filter. @EntityGraph fetches user+version to avoid LazyInitializationException on serialization.
+- Security: /api/admin/** requires ROLE_ADMIN (already in SecurityConfig).
+- Tests: AdminVersionServiceTest (5 tests) + AuditLogServiceTest (1). Total 40 tests.
+- AuditLogDto: audit endpoint returns flat DTO (id, userId, userEmail, action, entityType, entityId, versionId, details, createdAt). Prevents leaking AppUser.passwordHash and LazyInitializationException through PlanVersion relations.
+- v1 published_at backfill: UPDATE plan_version SET published_at = created_at WHERE id=1 AND published_at IS NULL.

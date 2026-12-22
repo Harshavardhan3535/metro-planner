@@ -221,3 +221,20 @@ When asked "How do you find fewest stops vs fewest transfers?", you can say: "I 
 
 **Q: Why is `Stop.sequence` continuous across legs (1..n) and not 1..leg_length per leg?**
 **A:** `sequence` is the user-facing position in the whole journey. On the schematic diagram (Day 25), stops are listed top-to-bottom in overall order. If the user sees `1, 2, 3` on leg 1 and `4, 5` on leg 2, the transfer point at end of leg 1 shows stop 3 and start of leg 2 shows stop 4 — continuous and easy to count.
+
+## Day 14 — Version Lifecycle, Immutability, Audit
+
+**Q: How do you guarantee published plan versions never change?**
+**A:** Admin mutation services call `AdminVersionService.assertDraft(version)` before any write. If `version.status != DRAFT`, it throws 409 Conflict. There's no code path that can mutate a PUBLISHED version (we also skip DB triggers — simpler and testable). Combined with Flyway-migrated schema, immutable versions are guaranteed.
+
+**Q: Why clone instead of editing a published version?**
+**A:** Immutable published data is a core requirement for the project — compare view (Day 20) relies on stable snapshots. Editing published would lose history and break comparisons. Clone creates a new DRAFT (origin SCENARIO) with copied lines/line_stations/fare/time settings; you edit the DRAFT; publish creates a new frozen version.
+
+**Q: What does publish validate, and why?**
+**A:** Every line has ≥ 2 stations (a 1-station line is not a route); sequence_no is continuous from 1 (guarantees a valid path); no orphan line_station (FK already enforces station exists, but we also check the station is in the same city as the version via FK on station.city_id — Day 4 schema enforces this). On any failure, publish returns 400 with the list of problems (not a silent partial publish).
+
+**Q: How does optimistic locking work here?**
+**A:** `PlanVersion.rowVersion` is `@Version` (Hibernate/JPA). Every `save()` increments it. If two admins load the same draft and both save, the second save throws `OptimisticLockException` (mapped to 409 by our exception handler). We also have an explicit "already PUBLISHED" guard for the publish flow.
+
+**Q: Why an audit log table instead of log files?**
+**A:** Structured, queryable, filterable by version/user/time. Interviewers ask "who changed what" — a log file can't answer that. We store `(user_id, action, entity_type, entity_id, version_id, details, created_at)` and expose paginated GET /api/admin/audit. Useful for compliance and debugging.

@@ -63,3 +63,6 @@ Done so far: ... Day 12 cache + status tests; 31 tests green; distance mode defe
 Today's task: Day 13 — fare_rule + travel_time_setting tables → real estimated fare/time in RouteResult; Stop.stationId enrichment
 
 Today's task: Day 14 — admin: version lifecycle (DRAFT/PUBLISHED), clone to SCENARIO, station/alias/line CRUD on drafts, publish with validation, audit log
+
+Done so far: ... Day 14 admin version lifecycle (clone → SCENARIO DRAFT, publish validation + cache evict, AuditLogService + paginated DTO endpoint), 41 tests
+Today's task: Day 15 — admin station/alias/line CRUD on drafts + reorder line-stations + immutability guard
