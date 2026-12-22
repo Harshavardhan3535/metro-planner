@@ -6,6 +6,7 @@ import com.metro.metro_planner.web.dto.AuditLogDto;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
+import org.springframework.data.web.PagedModel;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -22,16 +23,16 @@ public class AdminAuditController {
     }
 
     @GetMapping
-    public Page<AuditLogDto> list(@RequestParam(required = false) Long versionId,
-                                  @RequestParam(defaultValue = "0") int page,
-                                  @RequestParam(defaultValue = "20") int size) {
+    public PagedModel<AuditLogDto> list(@RequestParam(required = false) Long versionId,
+                                        @RequestParam(defaultValue = "0") int page,
+                                        @RequestParam(defaultValue = "20") int size) {
         int safeSize = Math.min(Math.max(size, 1), 100);
         PageRequest pr = PageRequest.of(Math.max(page, 0), safeSize,
                 Sort.by("createdAt").descending());
         Page<AuditLog> pageData = versionId == null
                 ? auditRepo.findAllByOrderByCreatedAtDesc(pr)
                 : auditRepo.findByVersionId(versionId, pr);
-        return pageData.map(this::toDto);
+        return new PagedModel<>(pageData.map(this::toDto));
     }
 
     private AuditLogDto toDto(AuditLog a) {
