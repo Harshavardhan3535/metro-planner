@@ -6,4 +6,6 @@ public interface LineStationRepository extends JpaRepository<LineStation, Long> 
     List<LineStation> findByLineIdOrderBySequenceNoAsc(Long lineId);
     List<LineStation> findByStationId(Long stationId);
     boolean existsByLineIdAndSequenceNo(Long lineId, Integer sequenceNo);
+    boolean existsByStationId(Long stationId);
+    void deleteByLineId(Long lineId);
 }

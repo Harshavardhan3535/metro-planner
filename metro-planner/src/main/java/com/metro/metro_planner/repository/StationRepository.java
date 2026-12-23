@@ -18,4 +18,5 @@ public interface StationRepository extends JpaRepository<Station, Long> {
     Page<Station> searchByVersion(@Param("versionId") Long versionId,
                                   @Param("q") String q,
                                   Pageable pageable);
+    boolean existsByCityIdAndNormalizedName(Long cityId, String normalizedName);
 }

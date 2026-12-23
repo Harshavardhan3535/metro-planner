@@ -8,4 +8,5 @@ import java.util.Optional;
 public interface LineRepository extends JpaRepository<Line, Long> {
     List<Line> findByVersionIdOrderByCodeAsc(Long versionId);
     Optional<Line> findByVersionIdAndCode(Long versionId, String code);
+    boolean existsByVersionIdAndCode(Long versionId, String code);
 }

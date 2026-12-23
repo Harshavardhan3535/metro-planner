@@ -104,3 +104,12 @@
 - Tests: AdminVersionServiceTest (5 tests) + AuditLogServiceTest (1). Total 40 tests.
 - AuditLogDto: audit endpoint returns flat DTO (id, userId, userEmail, action, entityType, entityId, versionId, details, createdAt). Prevents leaking AppUser.passwordHash and LazyInitializationException through PlanVersion relations.
 - v1 published_at backfill: UPDATE plan_version SET published_at = created_at WHERE id=1 AND published_at IS NULL.
+
+## Day 15 — Admin CRUD on drafts
+- AdminCrudService methods all call requireDraftVersion → assertDraft → 409 on PUBLISHED.
+- Station add: unique (city_id, normalized_name) → 409 on duplicate. Rename: same uniqueness check (excluding self). Delete: blocked (409) if any line_station references the station.
+- Alias add: alias must not normalize-match another station's name in same city; unique per station. Delete: alias must belong to the station.
+- Line create: unique (version_id, code) → 409 on duplicate. Update/delete: line must belong to version; delete also removes line_stations (deleteByLineId).
+- Reorder: requires ≥2 stations, no duplicates, every station must exist in the version's city. deleteByLineId + reinsert in order; sequence starts at 1. Cache evicted.
+- Every mutation writes an audit row via AuditLogService with action name (ADD_STATION, RENAME_STATION, DELETE_STATION, ADD_ALIAS, DELETE_ALIAS, ADD_LINE, UPDATE_LINE, DELETE_LINE, REORDER_LINE_STATIONS).
+- Tests: AdminCrudServiceTest (8 Mockito tests). Suite: 49 tests.

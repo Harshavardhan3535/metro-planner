@@ -238,3 +238,20 @@ When asked "How do you find fewest stops vs fewest transfers?", you can say: "I 
 
 **Q: Why an audit log table instead of log files?**
 **A:** Structured, queryable, filterable by version/user/time. Interviewers ask "who changed what" — a log file can't answer that. We store `(user_id, action, entity_type, entity_id, version_id, details, created_at)` and expose paginated GET /api/admin/audit. Useful for compliance and debugging.
+
+## Day 15 — Admin CRUD & Immutability
+
+**Q: How do you ensure a published version can't be edited?**
+**A:** Every AdminCrudService method begins with `requireDraftVersion(versionId)`, which loads the version and calls `AdminVersionService.assertDraft(v)` → throws 409 if `v.status != DRAFT`. No controller bypasses the service, so no admin write path can touch a PUBLISHED version.
+
+**Q: Why reject deleting a station that is used on a line?**
+**A:** A line_station row has `ON DELETE RESTRICT` on `station_id` in the schema, so the DB would throw FK violation. We pre-check via `existsByStationId` and return 409 with a clear message ("Station is used on one or more lines"). Alternative (not chosen for v1): cascade — but silent cascade would delete a stop from a route without warning.
+
+**Q: How does reorder work transactionally?**
+**A:** Validate first (≥2 ids, no duplicates, all exist, all in the version's city). Then inside `@Transactional`: `deleteByLineId(lineId)` removes all line_station rows for that line; loop inserts new ones with `sequence_no = 1..n`. If any insert fails, the whole transaction rolls back — no partial state. Cache is evicted after success.
+
+**Q: Why do stations live at city level, not per version?**
+**A:** A station is a physical place (a neighborhood). Two versions of the same city (older 4-corridor plan, what-if scenario) should refer to the same station identity — otherwise the compare view couldn't say "this station exists in both plans". So `station` has `city_id`, and `line_station` (per version, via `line` → `version`) decides which stations are in which plan.
+
+**Q: How do you ensure an alias doesn't break graph identity?**
+**A:** We normalize alias and check it does not match another station's `normalized_name` in the same city (`existsByCityIdAndNormalizedName`), and is unique per station (`existsByStationIdAndAliasName`). This way alias lookup is unambiguous; adding an alias that duplicated a canonical name would create two physical stations competing for the same name — confusing for route search.

@@ -38,4 +38,7 @@ public class Line {
     public String getCode() { return code; }
     public String getName() { return name; }
     public BigDecimal getLengthKm() { return lengthKm; }
+    
+    public void setName(String name) { this.name = name; }
+    public void setLengthKm(BigDecimal lengthKm) { this.lengthKm = lengthKm; }
 }

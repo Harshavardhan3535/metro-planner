@@ -66,3 +66,6 @@ Today's task: Day 14 — admin: version lifecycle (DRAFT/PUBLISHED), clone to SC
 
 Done so far: ... Day 14 admin version lifecycle (clone → SCENARIO DRAFT, publish validation + cache evict, AuditLogService + paginated DTO endpoint), 41 tests
 Today's task: Day 15 — admin station/alias/line CRUD on drafts + reorder line-stations + immutability guard
+
+Done so far: ... Day 15 admin CRUD on drafts (stations, aliases, lines, reorder line_stations, immutability guard, audit); 49 tests green
+Today's task: Day 16 — version compare (stations added/removed/moved, lines added/removed) + compare endpoint + tests
