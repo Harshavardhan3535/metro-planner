@@ -113,3 +113,7 @@
 - Reorder: requires ≥2 stations, no duplicates, every station must exist in the version's city. deleteByLineId + reinsert in order; sequence starts at 1. Cache evicted.
 - Every mutation writes an audit row via AuditLogService with action name (ADD_STATION, RENAME_STATION, DELETE_STATION, ADD_ALIAS, DELETE_ALIAS, ADD_LINE, UPDATE_LINE, DELETE_LINE, REORDER_LINE_STATIONS).
 - Tests: AdminCrudServiceTest (8 Mockito tests). Suite: 49 tests.
+## Day 15 — Final fixes
+- AdminController returns AdminVersionDto for clone/publish (fixes 500 on lazy PlanVersion.city serialization). AdminVersionDto: id, cityId, label, status, origin, sourceUrl, capturedOn, publishedAt, notes.
+- AdminCrudServiceTest reorder_happyPath: extracted Station mocks before when(...) to avoid Mockito UnfinishedStubbingException.
+- Suite: 49 tests green.

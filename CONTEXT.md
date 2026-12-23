@@ -69,3 +69,5 @@ Today's task: Day 15 — admin station/alias/line CRUD on drafts + reorder line-
 
 Done so far: ... Day 15 admin CRUD on drafts (stations, aliases, lines, reorder line_stations, immutability guard, audit); 49 tests green
 Today's task: Day 16 — version compare (stations added/removed/moved, lines added/removed) + compare endpoint + tests
+Done so far: ... Day 15 admin CRUD on drafts + AdminVersionDto for clone/publish; 49 tests green
+Today's task: Day 16 — version compare (stations added/removed/moved, lines added/removed) + GET /api/versions/compare?base=&target= + tests
