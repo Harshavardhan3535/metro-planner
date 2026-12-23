@@ -121,8 +121,12 @@ class AdminCrudServiceTest {
         when(l.getVersion()).thenReturn(v);
         when(versionRepo.findById(2L)).thenReturn(Optional.of(v));
         when(lineRepo.findById(30L)).thenReturn(Optional.of(l));
-        when(stationRepo.findById(1L)).thenReturn(Optional.of(station(1L, 1L)));
-        when(stationRepo.findById(2L)).thenReturn(Optional.of(station(2L, 1L)));
+
+        Station s1 = station(1L, 1L);
+        Station s2 = station(2L, 1L);
+        when(stationRepo.findById(1L)).thenReturn(Optional.of(s1));
+        when(stationRepo.findById(2L)).thenReturn(Optional.of(s2));
+
         when(lsRepo.save(any(LineStation.class))).thenAnswer(inv -> inv.getArgument(0));
 
         List<LineStationResponse> out = svc.reorderLineStations(2L, 30L,
@@ -133,7 +137,7 @@ class AdminCrudServiceTest {
         verify(lsRepo).deleteByLineId(30L);
         verify(cache).evict(2L);
     }
-
+    
     @Test
     void createLine_duplicateCode_returns409() {
         PlanVersion v = draftVersion(2L);
