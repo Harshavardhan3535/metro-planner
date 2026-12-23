@@ -117,3 +117,9 @@
 - AdminController returns AdminVersionDto for clone/publish (fixes 500 on lazy PlanVersion.city serialization). AdminVersionDto: id, cityId, label, status, origin, sourceUrl, capturedOn, publishedAt, notes.
 - AdminCrudServiceTest reorder_happyPath: extracted Station mocks before when(...) to avoid Mockito UnfinishedStubbingException.
 - Suite: 49 tests green.
+
+## Day 16 — Version compare
+- GET /api/versions/compare?base=&target= returns VersionCompareDto: base/target refs, linesAdded/Removed/Modified (by code), stationsAdded/Removed (by normalized_name), stationsMoved (same (lineCode, normalizedName) but sequence changed).
+- Cross-city compare → 400. Unknown version → 404. All arrays empty when identical.
+- Public GET (permitAll on /api/versions/** already).
+- Tests: VersionCompareServiceTest (5 Mockito tests). Suite 54 tests.

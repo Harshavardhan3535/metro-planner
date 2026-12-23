@@ -71,3 +71,5 @@ Done so far: ... Day 15 admin CRUD on drafts (stations, aliases, lines, reorder 
 Today's task: Day 16 — version compare (stations added/removed/moved, lines added/removed) + compare endpoint + tests
 Done so far: ... Day 15 admin CRUD on drafts + AdminVersionDto for clone/publish; 49 tests green
 Today's task: Day 16 — version compare (stations added/removed/moved, lines added/removed) + GET /api/versions/compare?base=&target= + tests
+
+Today's task: Day 17 — (review gate with second AI on admin/versions/compare) then start React frontend (Day 17/18 in compressed plan)  
