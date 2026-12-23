@@ -2,6 +2,8 @@ package com.metro.metro_planner.service;
 
 import com.metro.metro_planner.domain.*;
 import com.metro.metro_planner.repository.*;
+import com.metro.metro_planner.web.dto.VersionDto;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -121,6 +123,13 @@ public class AdminVersionService {
             throw new ResponseStatusException(HttpStatus.CONFLICT,
                     "Version " + version.getLabel() + " is PUBLISHED and immutable");
         }
+    }
+    
+    public VersionDto toDto(PlanVersion v) {
+        return new VersionDto(
+                v.getId(), v.getCity().getId(), v.getLabel(),
+                v.getStatus().name(), v.getOrigin().name(),
+                v.getSourceUrl(), v.getCapturedOn());
     }
 
     private List<String> validateForPublish(PlanVersion version) {
