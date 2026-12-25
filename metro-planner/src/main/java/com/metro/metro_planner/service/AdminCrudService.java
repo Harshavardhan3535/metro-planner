@@ -39,6 +39,27 @@ public class AdminCrudService {
         this.audit = audit;
         this.graphCache = graphCache;
     }
+    
+    public List<LineResponse> adminListLines(Long versionId) {
+        if (!versionRepo.existsById(versionId)) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Version not found");
+        }
+        return lineRepo.findByVersionIdOrderByCodeAsc(versionId).stream()
+                .map(l -> new LineResponse(l.getId(), l.getCode(), l.getName(), l.getLengthKm(), versionId))
+                .toList();
+    }
+
+    public List<LineStationResponse> adminListLineStations(Long versionId, Long lineId) {
+        Line l = lineRepo.findById(lineId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Line not found"));
+        if (!l.getVersion().getId().equals(versionId)) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Line belongs to another version");
+        }
+        return lineStationRepo.findByLineIdWithStation(lineId).stream()
+                .map(ls -> new LineStationResponse(ls.getId(), ls.getStation().getId(),
+                        ls.getStation().getCanonicalName(), ls.getSequenceNo()))
+                .toList();
+    }
 
     private PlanVersion requireDraftVersion(Long versionId) {
         PlanVersion v = versionRepo.findByIdForUpdate(versionId)

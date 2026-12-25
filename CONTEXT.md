@@ -70,6 +70,8 @@ Today's task: Day 15 — admin station/alias/line CRUD on drafts + reorder line-
 Done so far: ... Day 15 admin CRUD on drafts (stations, aliases, lines, reorder line_stations, immutability guard, audit); 49 tests green
 Today's task: Day 16 — version compare (stations added/removed/moved, lines added/removed) + compare endpoint + tests
 Done so far: ... Day 15 admin CRUD on drafts + AdminVersionDto for clone/publish; 49 tests green
-Today's task: Day 16 — version compare (stations added/removed/moved, lines added/removed) + GET /api/versions/compare?base=&target= + tests
 
+Today's task: Day 16 — version compare (stations added/removed/moved, lines added/removed) + GET /api/versions/compare?base=&target= + tests
+Done so far: ... Day 16 version compare + review gate closed (61 tests, real-DB reorder verified, audit paginated, q=null fix, locks); ready for React frontend
+Today's task: Day 17 — React frontend (Vite + MUI + Axios + AuthContext + Login/Register + Search + Result with schematic + Lines/Compare/Admin pages + backend CORS)
 Today's task: Day 17 — (review gate with second AI on admin/versions/compare) then start React frontend (Day 17/18 in compressed plan)  

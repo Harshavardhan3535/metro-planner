@@ -33,6 +33,7 @@ public class VersionController {
     @GetMapping("/cities/{cityId}/versions")
     public List<VersionDto> versionsForCity(@PathVariable Long cityId) {
         return versionRepo.findByCityId(cityId).stream()
+                .filter(v -> v.getStatus() == PlanVersion.Status.PUBLISHED)
                 .map(v -> new VersionDto(
                         v.getId(), v.getCity().getId(), v.getLabel(),
                         v.getStatus().name(), v.getOrigin().name(),

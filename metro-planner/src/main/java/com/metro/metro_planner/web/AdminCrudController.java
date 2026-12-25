@@ -64,6 +64,17 @@ public class AdminCrudController {
                             Authentication auth) {
         svc.deleteAlias(versionId, stationId, aliasId, uid(auth));
     }
+    
+    @GetMapping("/lines")
+    public List<LineResponse> adminLines(@PathVariable Long versionId) {
+        return svc.adminListLines(versionId);
+    }
+
+    @GetMapping("/lines/{lineId}/stations")
+    public List<LineStationResponse> adminLineStations(@PathVariable Long versionId,
+                                                       @PathVariable Long lineId) {
+        return svc.adminListLineStations(versionId, lineId);
+    }
 
     @PostMapping("/lines")
     public LineResponse createLine(@PathVariable Long versionId,
