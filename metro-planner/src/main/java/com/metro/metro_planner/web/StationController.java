@@ -44,8 +44,12 @@ public class StationController {
         String cleaned = q == null || q.isBlank() ? null : q.trim()
                 .replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_");
 
-        return stationRepo
-                .searchByVersion(versionId, cleaned, pageable)
-                .map(s -> new StationDto(s.getId(), s.getCanonicalName(), s.getNormalizedName()));
+        if (cleaned == null) {
+            return stationRepo.searchByVersionNoFilter(versionId, pageable)
+                    .map(s -> new StationDto(s.getId(), s.getCanonicalName(), s.getNormalizedName()));
+        } else {
+            return stationRepo.searchByVersionWithFilter(versionId, cleaned, pageable)
+                    .map(s -> new StationDto(s.getId(), s.getCanonicalName(), s.getNormalizedName()));
+        }
     }
 }

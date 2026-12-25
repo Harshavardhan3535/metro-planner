@@ -10,16 +10,23 @@ public interface StationRepository extends JpaRepository<Station, Long> {
     Optional<Station> findByCityIdAndNormalizedName(Long cityId, String normalizedName);
     @Query("""
             select distinct s from Station s
+            join LineStation ls on ls.station.id = s.id
+            join ls.line l
+            where l.version.id = :versionId
+            """)
+    Page<Station> searchByVersionNoFilter(@Param("versionId") Long versionId, Pageable pageable);
+
+    @Query("""
+            select distinct s from Station s
             left join StationAlias sa on sa.station.id = s.id
             join LineStation ls on ls.station.id = s.id
             join ls.line l
             where l.version.id = :versionId
-              and (cast(:q as string) is null
-                   or lower(s.canonicalName) like lower(concat('%', cast(:q as string), '%'))
-                   or lower(sa.aliasName) like lower(concat('%', cast(:q as string), '%')))
+              and (lower(s.canonicalName) like lower(concat('%', :q, '%'))
+                   or lower(sa.aliasName) like lower(concat('%', :q, '%')))
             """)
-    Page<Station> searchByVersion(@Param("versionId") Long versionId,
-                                  @Param("q") String q,
-                                  Pageable pageable);
+    Page<Station> searchByVersionWithFilter(@Param("versionId") Long versionId,
+                                            @Param("q") String q,
+                                            Pageable pageable);
     boolean existsByCityIdAndNormalizedName(Long cityId, String normalizedName);
 }
