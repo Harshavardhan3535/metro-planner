@@ -1,4 +1,4 @@
-package com.metro.metro_planner.service;
+	package com.metro.metro_planner.service;
 
 import com.metro.metro_planner.domain.*;
 import com.metro.metro_planner.repository.*;
@@ -276,5 +276,60 @@ class AdminCrudServiceTest {
         ResponseStatusException ex = assertThrows(ResponseStatusException.class,
                 () -> svc.renameStation(2L, 10L, new StationRequest("New"), 99L));
         assertEquals(HttpStatus.BAD_REQUEST, ex.getStatusCode());
+    }
+    @Test
+    void rename_stationOnlyInDraft_succeeds() {
+        PlanVersion v = draftVersion(2L);
+        when(versionRepo.findByIdForUpdate(2L)).thenReturn(Optional.of(v));
+        Station s = station(10L, 1L);
+        when(stationRepo.findById(10L)).thenReturn(Optional.of(s));
+        when(lsRepo.findByStationId(10L)).thenReturn(java.util.List.of());
+
+        svc.renameStation(2L, 10L, new StationRequest("New Name"), 99L);
+
+        verify(s).setCanonicalName("New Name");
+        verify(s).setNormalizedName("new name");
+        verify(stationRepo).save(s);
+    }
+
+    @Test
+    void reorder_predecessorChanged_resetsDistanceToNullUnknown() {
+        PlanVersion v = draftVersion(2L);
+        Line l = mock(Line.class);
+        when(l.getId()).thenReturn(30L);
+        when(l.getCode()).thenReturn("X");
+        when(l.getVersion()).thenReturn(v);
+        when(versionRepo.findByIdForUpdate(2L)).thenReturn(Optional.of(v));
+        when(lineRepo.findById(30L)).thenReturn(Optional.of(l));
+
+        Station s1 = station(1L, 1L);
+        Station s2 = station(2L, 1L);
+        when(stationRepo.findById(1L)).thenReturn(Optional.of(s1));
+        when(stationRepo.findById(2L)).thenReturn(Optional.of(s2));
+
+        LineStation oldS1 = mock(LineStation.class);
+        when(oldS1.getStation()).thenReturn(s1);
+        when(oldS1.getConfidence()).thenReturn(LineStation.Confidence.LOW);
+        when(oldS1.getDistanceFromPreviousKm()).thenReturn(null);
+        when(oldS1.getDistanceBasis()).thenReturn(LineStation.DistanceBasis.UNKNOWN);
+
+        LineStation oldS2 = mock(LineStation.class);
+        when(oldS2.getStation()).thenReturn(s2);
+        when(oldS2.getConfidence()).thenReturn(LineStation.Confidence.LOW);
+        when(oldS2.getDistanceFromPreviousKm()).thenReturn(new java.math.BigDecimal("1.5"));
+        when(oldS2.getDistanceBasis()).thenReturn(LineStation.DistanceBasis.OFFICIAL);
+
+        when(lsRepo.findByLineIdOrderBySequenceNoAsc(30L)).thenReturn(java.util.List.of(oldS1, oldS2));
+        when(lsRepo.save(any(LineStation.class))).thenAnswer(inv -> inv.getArgument(0));
+
+        svc.reorderLineStations(2L, 30L, new ReorderRequest(java.util.List.of(2L, 1L)), 99L);
+
+        org.mockito.ArgumentCaptor<LineStation> captor =
+                org.mockito.ArgumentCaptor.forClass(LineStation.class);
+        verify(lsRepo, atLeast(2)).save(captor.capture());
+        for (LineStation ls : captor.getAllValues()) {
+            assertNull(ls.getDistanceFromPreviousKm());
+            assertEquals(LineStation.DistanceBasis.UNKNOWN, ls.getDistanceBasis());
+        }
     }
 }
