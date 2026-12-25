@@ -10,10 +10,13 @@ public interface StationRepository extends JpaRepository<Station, Long> {
     Optional<Station> findByCityIdAndNormalizedName(Long cityId, String normalizedName);
     @Query("""
             select distinct s from Station s
+            left join StationAlias sa on sa.station.id = s.id
             join LineStation ls on ls.station.id = s.id
             join ls.line l
             where l.version.id = :versionId
-              and (:q is null or lower(s.canonicalName) like lower(concat('%', :q, '%')))
+              and (:q is null
+                   or lower(s.canonicalName) like lower(concat('%', :q, '%'))
+                   or lower(sa.aliasName) like lower(concat('%', :q, '%')))
             """)
     Page<Station> searchByVersion(@Param("versionId") Long versionId,
                                   @Param("q") String q,

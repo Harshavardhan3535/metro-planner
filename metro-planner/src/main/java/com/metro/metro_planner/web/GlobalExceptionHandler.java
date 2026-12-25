@@ -97,6 +97,24 @@ public class GlobalExceptionHandler {
         return build(HttpStatus.UNSUPPORTED_MEDIA_TYPE, "UNSUPPORTED_MEDIA_TYPE",
                 ex.getMessage(), request);
     }
+    
+    @ExceptionHandler(org.springframework.dao.DataIntegrityViolationException.class)
+    public ResponseEntity<ApiError> handleConstraint(
+            org.springframework.dao.DataIntegrityViolationException ex,
+            HttpServletRequest request) {
+        log.warn("Data integrity violation at {}: {}", request.getRequestURI(), ex.getClass().getSimpleName());
+        return build(HttpStatus.CONFLICT, "CONFLICT",
+                "Data constraint violation", request);
+    }
+
+    @ExceptionHandler(org.springframework.orm.ObjectOptimisticLockingFailureException.class)
+    public ResponseEntity<ApiError> handleOptimisticLock(
+            org.springframework.orm.ObjectOptimisticLockingFailureException ex,
+            HttpServletRequest request) {
+        log.warn("Optimistic lock conflict at {}: {}", request.getRequestURI(), ex.getClass().getSimpleName());
+        return build(HttpStatus.CONFLICT, "CONFLICT",
+                "Concurrent edit conflict; please retry", request);
+    }
 
     private ResponseEntity<ApiError> build(
             HttpStatus status, String errorCode, String message, HttpServletRequest request) {

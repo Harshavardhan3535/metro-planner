@@ -117,4 +117,12 @@ class AdminVersionServiceTest {
                 () -> svc.publish(2L, 99L));
         assertEquals(HttpStatus.CONFLICT, ex.getStatusCode());
     }
+    
+    @Test
+    void assertDraft_publishedVersion_throws409() {
+        PlanVersion v = version(PlanVersion.Status.PUBLISHED, 2L, "v2");
+        ResponseStatusException ex = assertThrows(ResponseStatusException.class,
+                () -> svc.assertDraft(v));
+        assertEquals(HttpStatus.CONFLICT, ex.getStatusCode());
+    }
 }

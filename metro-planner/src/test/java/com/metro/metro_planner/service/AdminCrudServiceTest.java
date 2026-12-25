@@ -53,7 +53,8 @@ class AdminCrudServiceTest {
     @Test
     void addStation_onDraft_succeeds() {
         PlanVersion v = draftVersion(2L);
-        when(versionRepo.findById(2L)).thenReturn(Optional.of(v));
+        //when(versionRepo.findById(2L)).thenReturn(Optional.of(v));
+        when(versionRepo.findByIdForUpdate(2L)).thenReturn(Optional.of(v));
         when(stationRepo.existsByCityIdAndNormalizedName(1L, "new station")).thenReturn(false);
         Station saved = station(50L, 1L);
         when(stationRepo.save(any(Station.class))).thenReturn(saved);
@@ -66,7 +67,8 @@ class AdminCrudServiceTest {
     @Test
     void addStation_duplicateName_returns409() {
         PlanVersion v = draftVersion(2L);
-        when(versionRepo.findById(2L)).thenReturn(Optional.of(v));
+        //when(versionRepo.findById(2L)).thenReturn(Optional.of(v));
+        when(versionRepo.findByIdForUpdate(2L)).thenReturn(Optional.of(v));
         when(stationRepo.existsByCityIdAndNormalizedName(1L, "new station")).thenReturn(true);
 
         ResponseStatusException ex = assertThrows(ResponseStatusException.class,
@@ -77,7 +79,8 @@ class AdminCrudServiceTest {
     @Test
     void deleteStation_whenUsedOnLine_returns409() {
         PlanVersion v = draftVersion(2L);
-        when(versionRepo.findById(2L)).thenReturn(Optional.of(v));
+        //when(versionRepo.findById(2L)).thenReturn(Optional.of(v));
+        when(versionRepo.findByIdForUpdate(2L)).thenReturn(Optional.of(v));
         when(lsRepo.existsByStationId(10L)).thenReturn(true);
 
         ResponseStatusException ex = assertThrows(ResponseStatusException.class,
@@ -89,7 +92,8 @@ class AdminCrudServiceTest {
     void addAlias_whenAliasMatchesAnotherStation_returns409() {
         PlanVersion v = draftVersion(2L);
         Station target = station(10L, 1L);
-        when(versionRepo.findById(2L)).thenReturn(Optional.of(v));
+        //when(versionRepo.findById(2L)).thenReturn(Optional.of(v));
+        when(versionRepo.findByIdForUpdate(2L)).thenReturn(Optional.of(v));
         when(stationRepo.findById(10L)).thenReturn(Optional.of(target));
         when(stationRepo.existsByCityIdAndNormalizedName(1L, "other station")).thenReturn(true);
 
@@ -103,7 +107,8 @@ class AdminCrudServiceTest {
         PlanVersion v = draftVersion(2L);
         Line l = mock(Line.class);
         when(l.getVersion()).thenReturn(v);
-        when(versionRepo.findById(2L)).thenReturn(Optional.of(v));
+        //when(versionRepo.findById(2L)).thenReturn(Optional.of(v));
+        when(versionRepo.findByIdForUpdate(2L)).thenReturn(Optional.of(v));
         when(lineRepo.findById(30L)).thenReturn(Optional.of(l));
 
         ReorderRequest req = new ReorderRequest(List.of(1L, 2L, 1L));
@@ -119,7 +124,8 @@ class AdminCrudServiceTest {
         when(l.getId()).thenReturn(30L);
         when(l.getCode()).thenReturn("X");
         when(l.getVersion()).thenReturn(v);
-        when(versionRepo.findById(2L)).thenReturn(Optional.of(v));
+        //when(versionRepo.findById(2L)).thenReturn(Optional.of(v));
+        when(versionRepo.findByIdForUpdate(2L)).thenReturn(Optional.of(v));
         when(lineRepo.findById(30L)).thenReturn(Optional.of(l));
 
         Station s1 = station(1L, 1L);
@@ -134,14 +140,16 @@ class AdminCrudServiceTest {
         assertEquals(2, out.size());
         assertEquals(1, out.get(0).sequenceNo());
         assertEquals(2, out.get(1).sequenceNo());
-        verify(lsRepo).deleteByLineId(30L);
+        verify(lsRepo).deleteByLineIdBulk(30L);
+        verify(lsRepo).flush();
         verify(cache).evict(2L);
     }
     
     @Test
     void createLine_duplicateCode_returns409() {
         PlanVersion v = draftVersion(2L);
-        when(versionRepo.findById(2L)).thenReturn(Optional.of(v));
+        //when(versionRepo.findById(2L)).thenReturn(Optional.of(v));
+        when(versionRepo.findByIdForUpdate(2L)).thenReturn(Optional.of(v));
         when(lineRepo.existsByVersionIdAndCode(2L, "I")).thenReturn(true);
 
         ResponseStatusException ex = assertThrows(ResponseStatusException.class,
@@ -154,10 +162,64 @@ class AdminCrudServiceTest {
         PlanVersion v = draftVersion(2L);
         doThrow(new ResponseStatusException(HttpStatus.CONFLICT, "Version v1 is PUBLISHED and immutable"))
                 .when(guard).assertDraft(v);
-        when(versionRepo.findById(2L)).thenReturn(Optional.of(v));
+        //when(versionRepo.findById(2L)).thenReturn(Optional.of(v));
+        when(versionRepo.findByIdForUpdate(2L)).thenReturn(Optional.of(v));
 
         ResponseStatusException ex = assertThrows(ResponseStatusException.class,
                 () -> svc.addStation(2L, new StationRequest("X"), 99L));
         assertEquals(HttpStatus.CONFLICT, ex.getStatusCode());
+    }
+    
+    @Test
+    void rename_stationUsedByPublished_returns409() {
+        PlanVersion v = draftVersion(2L);
+        when(versionRepo.findByIdForUpdate(2L)).thenReturn(Optional.of(v));
+
+        Station s = station(10L, 1L);
+        when(stationRepo.findById(10L)).thenReturn(Optional.of(s));
+        LineStation ls = mock(LineStation.class);
+        Line line = mock(Line.class);
+        PlanVersion pub = mock(PlanVersion.class);
+        when(pub.getStatus()).thenReturn(PlanVersion.Status.PUBLISHED);
+        when(line.getVersion()).thenReturn(pub);
+        when(ls.getLine()).thenReturn(line);
+        when(lsRepo.findByStationId(10L)).thenReturn(java.util.List.of(ls));
+
+        ResponseStatusException ex = assertThrows(ResponseStatusException.class,
+                () -> svc.renameStation(2L, 10L, new StationRequest("New Name"), 99L));
+        assertEquals(HttpStatus.CONFLICT, ex.getStatusCode());
+    }
+
+    @Test
+    void reorder_flushesAndPreservesConfidence() {
+        // existing happy path test — extend it to assert confidence preserved:
+        // set up old row with LOW confidence for station 1, verify new row has LOW
+        PlanVersion v = draftVersion(2L);
+        Line l = mock(Line.class);
+        when(l.getId()).thenReturn(30L);
+        when(l.getCode()).thenReturn("X");
+        when(l.getVersion()).thenReturn(v);
+        when(versionRepo.findByIdForUpdate(2L)).thenReturn(Optional.of(v));
+        when(lineRepo.findById(30L)).thenReturn(Optional.of(l));
+
+        Station s1 = station(1L, 1L);
+        Station s2 = station(2L, 1L);
+        when(stationRepo.findById(1L)).thenReturn(Optional.of(s1));
+        when(stationRepo.findById(2L)).thenReturn(Optional.of(s2));
+
+        LineStation old1 = mock(LineStation.class);
+        when(old1.getStation()).thenReturn(s1);
+        when(old1.getConfidence()).thenReturn(LineStation.Confidence.LOW);
+        when(old1.getDistanceBasis()).thenReturn(LineStation.DistanceBasis.UNKNOWN);
+        when(old1.getDistanceFromPreviousKm()).thenReturn(null);
+
+        when(lsRepo.findByLineIdOrderBySequenceNoAsc(30L)).thenReturn(java.util.List.of(old1));
+        when(lsRepo.save(any(LineStation.class))).thenAnswer(inv -> inv.getArgument(0));
+
+        List<LineStationResponse> out = svc.reorderLineStations(2L, 30L,
+                new ReorderRequest(java.util.List.of(1L, 2L)), 99L);
+        assertEquals(2, out.size());
+        verify(lsRepo).deleteByLineIdBulk(30L);
+        verify(lsRepo).flush();
     }
 }

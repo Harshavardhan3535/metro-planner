@@ -176,4 +176,16 @@ class VersionCompareServiceTest {
         assertTrue(dto.stationsRemoved().isEmpty());
         assertTrue(dto.stationsMoved().isEmpty());
     }
+    @Test
+    void compare_draft_returns403() {
+        PlanVersion base = version(1L, 1L, "v1");
+        PlanVersion target = version(2L, 1L, "v2");
+        when(versionRepo.findById(1L)).thenReturn(Optional.of(base));
+        when(versionRepo.findById(2L)).thenReturn(Optional.of(target));
+        doReturn(PlanVersion.Status.DRAFT).when(target).getStatus();
+
+        ResponseStatusException ex = assertThrows(ResponseStatusException.class,
+                () -> svc.compare(1L, 2L));
+        assertEquals(HttpStatus.FORBIDDEN, ex.getStatusCode());
+    }
 }

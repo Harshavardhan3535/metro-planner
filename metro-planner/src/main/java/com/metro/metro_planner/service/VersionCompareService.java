@@ -44,6 +44,12 @@ public class VersionCompareService {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
                     "Cannot compare versions from different cities");
         }
+        
+        if (base.getStatus() != PlanVersion.Status.PUBLISHED
+                || target.getStatus() != PlanVersion.Status.PUBLISHED) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN,
+                    "Only PUBLISHED versions can be compared publicly");
+        }
 
         Map<String, Line> baseLinesByCode = lineRepo.findByVersionIdOrderByCodeAsc(baseId)
                 .stream().collect(Collectors.toMap(Line::getCode, l -> l, (a, b) -> a, LinkedHashMap::new));
@@ -59,9 +65,15 @@ public class VersionCompareService {
             Line b = baseLinesByCode.get(e.getKey());
             if (b == null) {
                 linesAdded.add(toLineChange(t));
-            } else if (!Objects.equals(b.getName(), t.getName())
-                    || !Objects.equals(b.getLengthKm(), t.getLengthKm())) {
-                linesModified.add(toLineChange(t));
+            } else {
+                boolean nameDiff = !Objects.equals(b.getName(), t.getName());
+                boolean lengthDiff;
+                if (b.getLengthKm() == null && t.getLengthKm() == null) lengthDiff = false;
+                else if (b.getLengthKm() == null || t.getLengthKm() == null) lengthDiff = true;
+                else lengthDiff = b.getLengthKm().compareTo(t.getLengthKm()) != 0;
+                if (nameDiff || lengthDiff) {
+                    linesModified.add(toLineChange(t));
+                }
             }
         }
         for (var e : baseLinesByCode.entrySet()) {

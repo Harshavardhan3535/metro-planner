@@ -36,8 +36,12 @@ public class StationController {
         int safeSize = Math.min(Math.max(size, 1), 100);
         PageRequest pageable = PageRequest.of(Math.max(page, 0), safeSize,
                 Sort.by("canonicalName").ascending());
+
+        String cleaned = q == null || q.isBlank() ? null : q.trim()
+                .replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_");
+
         Page<StationDto> result = stationRepo
-                .searchByVersion(versionId, q == null || q.isBlank() ? null : q.trim(), pageable)
+                .searchByVersion(versionId, cleaned, pageable)
                 .map(s -> new StationDto(s.getId(), s.getCanonicalName(), s.getNormalizedName()));
         return result;
     }

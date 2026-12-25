@@ -41,10 +41,29 @@ public class AdminCrudService {
     }
 
     private PlanVersion requireDraftVersion(Long versionId) {
-        PlanVersion v = versionRepo.findById(versionId)
+        PlanVersion v = versionRepo.findByIdForUpdate(versionId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Version not found"));
         versionGuard.assertDraft(v);
         return v;
+    }
+    
+    /** Returns the station only if it belongs to the version's city and is not used by any PUBLISHED version. */
+    private Station requireMutableStation(PlanVersion v, Long stationId) {
+        Station s = stationRepo.findById(stationId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Station not found"));
+        if (!s.getCity().getId().equals(v.getCity().getId())) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "Station does not belong to this version's city");
+        }
+        // Block mutation if any PUBLISHED version uses this station (via line_station -> line -> version)
+        boolean usedByPublished = lineStationRepo.findByStationId(stationId).stream()
+                .map(ls -> ls.getLine().getVersion().getStatus())
+                .anyMatch(st -> st == PlanVersion.Status.PUBLISHED);
+        if (usedByPublished) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT,
+                    "Station is used by a PUBLISHED version and cannot be modified; clone instead");
+        }
+        return s;
     }
 
     private String normalize(String name) {
@@ -70,8 +89,7 @@ public class AdminCrudService {
     @Transactional
     public StationResponse renameStation(Long versionId, Long stationId, StationRequest req, Long userId) {
         PlanVersion v = requireDraftVersion(versionId);
-        Station s = stationRepo.findById(stationId)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Station not found"));
+        Station s = requireMutableStation(v, stationId);
         String norm = normalize(req.canonicalName());
         if (!s.getNormalizedName().equals(norm)
                 && stationRepo.existsByCityIdAndNormalizedName(v.getCity().getId(), norm)) {
@@ -90,13 +108,12 @@ public class AdminCrudService {
 
     @Transactional
     public void deleteStation(Long versionId, Long stationId, Long userId) {
-        requireDraftVersion(versionId);
+        PlanVersion v = requireDraftVersion(versionId);   // <-- capture it
         if (lineStationRepo.existsByStationId(stationId)) {
             throw new ResponseStatusException(HttpStatus.CONFLICT,
                     "Station is used on one or more lines; remove line_stations first");
         }
-        Station s = stationRepo.findById(stationId)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Station not found"));
+        Station s = requireMutableStation(v, stationId);
         String name = s.getCanonicalName();
         stationRepo.delete(s);
         audit.record(userId, "DELETE_STATION", "station", stationId, versionId, "deleted '" + name + "'");
@@ -108,8 +125,7 @@ public class AdminCrudService {
     @Transactional
     public AliasResponse addAlias(Long versionId, Long stationId, AliasRequest req, Long userId) {
         PlanVersion v = requireDraftVersion(versionId);
-        Station s = stationRepo.findById(stationId)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Station not found"));
+        Station s = requireMutableStation(v, stationId);
         String alias = req.aliasName().trim();
         String norm = normalize(alias);
         if (stationRepo.existsByCityIdAndNormalizedName(v.getCity().getId(), norm)
@@ -144,10 +160,11 @@ public class AdminCrudService {
     @Transactional
     public LineResponse createLine(Long versionId, LineRequest req, Long userId) {
         PlanVersion v = requireDraftVersion(versionId);
-        if (lineRepo.existsByVersionIdAndCode(versionId, req.code())) {
+        String code = req.code().trim();
+        if (lineRepo.existsByVersionIdAndCode(versionId, code)) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Line code already exists in version");
         }
-        Line l = lineRepo.save(new Line(v, req.code().trim(), req.name().trim(), req.lengthKm()));
+        Line l = lineRepo.save(new Line(v, code, req.name().trim(), req.lengthKm()));
         audit.record(userId, "ADD_LINE", "line", l.getId(), versionId,
                 "added line " + l.getCode() + " '" + l.getName() + "'");
         graphCache.evict(versionId);
@@ -180,14 +197,13 @@ public class AdminCrudService {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Line belongs to another version");
         }
         String code = l.getCode();
-        lineStationRepo.deleteByLineId(lineId);
+        lineStationRepo.deleteByLineIdBulk(lineId);
         lineRepo.delete(l);
         audit.record(userId, "DELETE_LINE", "line", lineId, versionId, "deleted line " + code);
         graphCache.evict(versionId);
     }
 
     // ---------- Reorder line_stations ----------
-
     @Transactional
     public List<LineStationResponse> reorderLineStations(Long versionId, Long lineId,
                                                          ReorderRequest req, Long userId) {
@@ -216,12 +232,26 @@ public class AdminCrudService {
             }
         }
 
-        lineStationRepo.deleteByLineId(lineId);
+        // Snapshot old rows keyed by stationId to preserve confidence + distance fields
+        Map<Long, LineStation> oldByStation = new HashMap<>();
+        for (LineStation ls : lineStationRepo.findByLineIdOrderBySequenceNoAsc(lineId)) {
+            oldByStation.put(ls.getStation().getId(), ls);
+        }
+
+        lineStationRepo.deleteByLineIdBulk(lineId);
+        lineStationRepo.flush(); // ensure DELETE is executed before inserts (bulk query needs this too)
+
         List<LineStation> saved = new ArrayList<>();
         int seq = 1;
         for (Long sid : ids) {
             Station s = stationRepo.findById(sid).orElseThrow();
-            LineStation ls = new LineStation(l, s, seq++, LineStation.Confidence.MEDIUM);
+            LineStation old = oldByStation.get(sid);
+            LineStation.Confidence conf = old != null ? old.getConfidence() : LineStation.Confidence.MEDIUM;
+            LineStation ls = new LineStation(l, s, seq++, conf);
+            if (old != null) {
+                ls.setDistanceFromPreviousKm(old.getDistanceFromPreviousKm());
+                ls.setDistanceBasis(old.getDistanceBasis());
+            }
             saved.add(lineStationRepo.save(ls));
         }
 

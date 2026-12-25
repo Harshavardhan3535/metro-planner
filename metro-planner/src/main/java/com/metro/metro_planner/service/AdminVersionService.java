@@ -63,7 +63,7 @@ public class AdminVersionService {
                 PlanVersion.Status.DRAFT,
                 PlanVersion.Origin.SCENARIO,
                 source.getSourceUrl(),
-                LocalDate.now(),
+                source.getCapturedOn(),   // <-- copy, not LocalDate.now()
                 "Cloned from " + source.getLabel()
         );
         PlanVersion savedClone = versionRepo.save(clone);
