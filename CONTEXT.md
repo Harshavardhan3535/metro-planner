@@ -75,3 +75,10 @@ Today's task: Day 16 — version compare (stations added/removed/moved, lines ad
 Done so far: ... Day 16 version compare + review gate closed (61 tests, real-DB reorder verified, audit paginated, q=null fix, locks); ready for React frontend
 Today's task: Day 17 — React frontend (Vite + MUI + Axios + AuthContext + Login/Register + Search + Result with schematic + Lines/Compare/Admin pages + backend CORS)
 Today's task: Day 17 — (review gate with second AI on admin/versions/compare) then start React frontend (Day 17/18 in compressed plan)  
+Known issues:
+- Lock timeout: spring.jpa.properties.jakarta.persistence.lock.timeout=3000 — untested two-session scenario; verify by holding SELECT FOR UPDATE on a version row and calling publish (should return 409, not hang). Add to Day 30 (pre-deploy) checklist.
+- Compare stationsMoved is sequence/position-based — removals from one line not detected (station removed from a line only). Edge-based connectionsAdded/connectionsRemoved deferred to polish after frontend. Document in README (Day 33).
+- Rename/alias policy: stations used by any PUBLISHED version cannot be renamed or given aliases (409). Consequence: cloned scenarios inherit those stations as read-only. README limitation (Day 33).
+- Alias collisions across stations not enforced (only alias vs canonical name + per-station uniqueness). Documented in README.
+- Status checks (PUBLISHED-only) are repeated in VersionController.linesForVersion, VersionController.lineStations, StationController.search, RouteQueryService, VersionCompareService — consider a shared helper in a polish pass.
+- GET /api/versions/{id} single-version endpoint doesn't exist (only /versions/{id}/lines, /stations, /route, /compare). Add if needed by frontend.
