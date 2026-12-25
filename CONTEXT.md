@@ -82,3 +82,6 @@ Known issues:
 - Alias collisions across stations not enforced (only alias vs canonical name + per-station uniqueness). Documented in README.
 - Status checks (PUBLISHED-only) are repeated in VersionController.linesForVersion, VersionController.lineStations, StationController.search, RouteQueryService, VersionCompareService — consider a shared helper in a polish pass.
 - GET /api/versions/{id} single-version endpoint doesn't exist (only /versions/{id}/lines, /stations, /route, /compare). Add if needed by frontend.
+
+Done so far: ... Day 22 React frontend live at http://localhost:5173 (Vite + MUI); login/register/search/result/lines/compare/admin pages working; backend CORS config live
+Today's task: Day 23 — polish (compare detail view already in), or jump to Day 29 tests + Day 30 deploy
