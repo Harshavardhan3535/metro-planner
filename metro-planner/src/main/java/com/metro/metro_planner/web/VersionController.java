@@ -1,9 +1,11 @@
 package com.metro.metro_planner.web;
 
-import com.metro.metro_planner.domain.PlanVersion;
+import com.metro.metro_planner.domain.Line;
 import com.metro.metro_planner.repository.LineRepository;
+import com.metro.metro_planner.repository.LineStationRepository;
 import com.metro.metro_planner.repository.PlanVersionRepository;
 import com.metro.metro_planner.web.dto.LineDto;
+import com.metro.metro_planner.web.dto.LineStationResponse;
 import com.metro.metro_planner.web.dto.VersionDto;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
@@ -17,11 +19,14 @@ public class VersionController {
 
     private final PlanVersionRepository versionRepo;
     private final LineRepository lineRepo;
+    private final LineStationRepository lineStationRepo;
 
     public VersionController(PlanVersionRepository versionRepo,
-                             LineRepository lineRepo) {
+                             LineRepository lineRepo,
+                             LineStationRepository lineStationRepo) {
         this.versionRepo = versionRepo;
         this.lineRepo = lineRepo;
+        this.lineStationRepo = lineStationRepo;
     }
 
     @GetMapping("/cities/{cityId}/versions")
@@ -41,6 +46,20 @@ public class VersionController {
         }
         return lineRepo.findByVersionIdOrderByCodeAsc(versionId).stream()
                 .map(l -> new LineDto(l.getId(), l.getCode(), l.getName(), l.getLengthKm()))
+                .toList();
+    }
+
+    @GetMapping("/versions/{versionId}/lines/{lineId}/stations")
+    public List<LineStationResponse> lineStations(@PathVariable Long versionId,
+                                                  @PathVariable Long lineId) {
+        Line line = lineRepo.findById(lineId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Line not found"));
+        if (!line.getVersion().getId().equals(versionId)) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Line not in version");
+        }
+        return lineStationRepo.findByLineIdWithStation(lineId).stream()
+                .map(ls -> new LineStationResponse(ls.getId(), ls.getStation().getId(),
+                        ls.getStation().getCanonicalName(), ls.getSequenceNo()))
                 .toList();
     }
 }
