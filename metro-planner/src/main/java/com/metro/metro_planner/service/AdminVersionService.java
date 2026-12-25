@@ -48,8 +48,13 @@ public class AdminVersionService {
 
     @Transactional
     public PlanVersion cloneVersion(Long sourceVersionId, String newLabel, Long adminUserId) {
-        PlanVersion source = versionRepo.findById(sourceVersionId)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Source version not found"));
+    	// cloneVersion:
+    	PlanVersion source = versionRepo.findByIdForUpdate(sourceVersionId)
+    	        .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Source version not found"));
+
+    	// publish:
+    	PlanVersion version = versionRepo.findByIdForUpdate(versionId)
+    	        .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Version not found"));
         if (newLabel == null || newLabel.isBlank()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "newLabel is required");
         }

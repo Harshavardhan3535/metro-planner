@@ -222,4 +222,59 @@ class AdminCrudServiceTest {
         verify(lsRepo).deleteByLineIdBulk(30L);
         verify(lsRepo).flush();
     }
+    
+    @Test
+    void deleteStation_usedByPublished_returns409() {
+        PlanVersion v = draftVersion(2L);
+        when(versionRepo.findByIdForUpdate(2L)).thenReturn(Optional.of(v));
+        // Note: deleteStation checks existsByStationId FIRST (409 "used on one or more lines") — so
+        // to test the PUBLISHED check, we need existsByStationId false (no line_station of draft)
+        // and then requireMutableStation path with a published line_station.
+        when(lsRepo.existsByStationId(10L)).thenReturn(false);
+        Station s = station(10L, 1L);
+        when(stationRepo.findById(10L)).thenReturn(Optional.of(s));
+        LineStation ls = mock(LineStation.class);
+        Line line = mock(Line.class);
+        PlanVersion pub = mock(PlanVersion.class);
+        when(pub.getStatus()).thenReturn(PlanVersion.Status.PUBLISHED);
+        when(line.getVersion()).thenReturn(pub);
+        when(ls.getLine()).thenReturn(line);
+        when(lsRepo.findByStationId(10L)).thenReturn(java.util.List.of(ls));
+
+        ResponseStatusException ex = assertThrows(ResponseStatusException.class,
+                () -> svc.deleteStation(2L, 10L, 99L));
+        assertEquals(HttpStatus.CONFLICT, ex.getStatusCode());
+    }
+
+    @Test
+    void addAlias_usedByPublished_returns409() {
+        PlanVersion v = draftVersion(2L);
+        when(versionRepo.findByIdForUpdate(2L)).thenReturn(Optional.of(v));
+        Station s = station(10L, 1L);
+        when(stationRepo.findById(10L)).thenReturn(Optional.of(s));
+        LineStation ls = mock(LineStation.class);
+        Line line = mock(Line.class);
+        PlanVersion pub = mock(PlanVersion.class);
+        when(pub.getStatus()).thenReturn(PlanVersion.Status.PUBLISHED);
+        when(line.getVersion()).thenReturn(pub);
+        when(ls.getLine()).thenReturn(line);
+        when(lsRepo.findByStationId(10L)).thenReturn(java.util.List.of(ls));
+
+        ResponseStatusException ex = assertThrows(ResponseStatusException.class,
+                () -> svc.addAlias(2L, 10L, new AliasRequest("Some Alias"), 99L));
+        assertEquals(HttpStatus.CONFLICT, ex.getStatusCode());
+    }
+
+    @Test
+    void renameStation_cityMismatch_returns400() {
+        PlanVersion v = draftVersion(2L);
+        when(versionRepo.findByIdForUpdate(2L)).thenReturn(Optional.of(v));
+        Station s = station(10L, 2L); // station's city 2, version's city 1 -> mismatch
+        when(stationRepo.findById(10L)).thenReturn(Optional.of(s));
+        when(lsRepo.findByStationId(10L)).thenReturn(java.util.List.of());
+
+        ResponseStatusException ex = assertThrows(ResponseStatusException.class,
+                () -> svc.renameStation(2L, 10L, new StationRequest("New"), 99L));
+        assertEquals(HttpStatus.BAD_REQUEST, ex.getStatusCode());
+    }
 }

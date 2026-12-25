@@ -233,26 +233,46 @@ public class AdminCrudService {
         }
 
         // Snapshot old rows keyed by stationId to preserve confidence + distance fields
+     // Build old predecessor map: stationId -> previous stationId (or null for first)
+        Map<Long, Long> oldPrevByStation = new HashMap<>();
+        List<LineStation> oldOrdered = lineStationRepo.findByLineIdOrderBySequenceNoAsc(lineId);
+        for (int i = 0; i < oldOrdered.size(); i++) {
+            Long sid = oldOrdered.get(i).getStation().getId();
+            Long prev = i == 0 ? null : oldOrdered.get(i - 1).getStation().getId();
+            oldPrevByStation.put(sid, prev);
+        }
+        // Also snapshot oldByStation rows for confidence
         Map<Long, LineStation> oldByStation = new HashMap<>();
-        for (LineStation ls : lineStationRepo.findByLineIdOrderBySequenceNoAsc(lineId)) {
+        for (LineStation ls : oldOrdered) {
             oldByStation.put(ls.getStation().getId(), ls);
         }
 
         lineStationRepo.deleteByLineIdBulk(lineId);
-        lineStationRepo.flush(); // ensure DELETE is executed before inserts (bulk query needs this too)
+        lineStationRepo.flush();
 
         List<LineStation> saved = new ArrayList<>();
         int seq = 1;
+        Long previousNewId = null;
         for (Long sid : ids) {
             Station s = stationRepo.findById(sid).orElseThrow();
             LineStation old = oldByStation.get(sid);
             LineStation.Confidence conf = old != null ? old.getConfidence() : LineStation.Confidence.MEDIUM;
             LineStation ls = new LineStation(l, s, seq++, conf);
-            if (old != null) {
+
+            // Keep distance only if predecessor is unchanged
+            Long oldPrev = oldPrevByStation.get(sid);
+            boolean samePredecessor = (oldPrev == null && previousNewId == null)
+                    || (oldPrev != null && oldPrev.equals(previousNewId));
+            if (old != null && samePredecessor) {
                 ls.setDistanceFromPreviousKm(old.getDistanceFromPreviousKm());
                 ls.setDistanceBasis(old.getDistanceBasis());
+            } else {
+                ls.setDistanceFromPreviousKm(null);
+                ls.setDistanceBasis(LineStation.DistanceBasis.UNKNOWN);
             }
+
             saved.add(lineStationRepo.save(ls));
+            previousNewId = sid;
         }
 
         audit.record(userId, "REORDER_LINE_STATIONS", "line", lineId, versionId,

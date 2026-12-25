@@ -1,6 +1,7 @@
 package com.metro.metro_planner.web;
 
 import com.metro.metro_planner.domain.Line;
+import com.metro.metro_planner.domain.PlanVersion;
 import com.metro.metro_planner.repository.LineRepository;
 import com.metro.metro_planner.repository.LineStationRepository;
 import com.metro.metro_planner.repository.PlanVersionRepository;
@@ -41,8 +42,10 @@ public class VersionController {
 
     @GetMapping("/versions/{versionId}/lines")
     public List<LineDto> linesForVersion(@PathVariable Long versionId) {
-        if (!versionRepo.existsById(versionId)) {
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Version not found");
+        PlanVersion v = versionRepo.findById(versionId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Version not found"));
+        if (v.getStatus() != PlanVersion.Status.PUBLISHED) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Version is not published");
         }
         return lineRepo.findByVersionIdOrderByCodeAsc(versionId).stream()
                 .map(l -> new LineDto(l.getId(), l.getCode(), l.getName(), l.getLengthKm()))

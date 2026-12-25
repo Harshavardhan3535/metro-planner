@@ -115,6 +115,22 @@ public class GlobalExceptionHandler {
         return build(HttpStatus.CONFLICT, "CONFLICT",
                 "Concurrent edit conflict; please retry", request);
     }
+    
+    @ExceptionHandler(org.springframework.dao.CannotAcquireLockException.class)
+    public ResponseEntity<ApiError> handleLockTimeout(
+            org.springframework.dao.CannotAcquireLockException ex,
+            HttpServletRequest request) {
+        log.warn("Lock timeout at {}: {}", request.getRequestURI(), ex.getClass().getSimpleName());
+        return build(HttpStatus.CONFLICT, "CONFLICT", "Resource is being edited; retry shortly", request);
+    }
+    
+    @ExceptionHandler(org.springframework.dao.PessimisticLockingFailureException.class)
+    public ResponseEntity<ApiError> handlePessimisticLock(
+            org.springframework.dao.PessimisticLockingFailureException ex,
+            HttpServletRequest request) {
+        log.warn("Pessimistic lock failure at {}", request.getRequestURI());
+        return build(HttpStatus.CONFLICT, "CONFLICT", "Concurrent edit conflict; retry", request);
+    }
 
     private ResponseEntity<ApiError> build(
             HttpStatus status, String errorCode, String message, HttpServletRequest request) {
