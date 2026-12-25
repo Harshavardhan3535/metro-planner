@@ -23,6 +23,8 @@ export default function LinesPage() {
 
   useEffect(() => {
     if (!versionId) return;
+    setLineId('');
+    setStops([]);
     api.get(`/api/versions/${versionId}/lines`).then((r) => {
       setLines(r.data);
       if (r.data.length) setLineId(r.data[0].id);
@@ -31,8 +33,11 @@ export default function LinesPage() {
 
   useEffect(() => {
     if (!versionId || !lineId) return;
-    api.get(`/api/versions/${versionId}/lines/${lineId}/stations`).then((r) => setStops(r.data));
-  }, [versionId, lineId]);
+    if (!lines.some((l) => l.id === lineId)) return;
+    api.get(`/api/versions/${versionId}/lines/${lineId}/stations`)
+      .then((r) => setStops(r.data))
+      .catch(() => setStops([]));
+  }, [versionId, lineId, lines]);
 
   return (
     <Box sx={{ maxWidth: 800, mx: 'auto', mt: 4 }}>

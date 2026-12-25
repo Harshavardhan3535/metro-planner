@@ -49,11 +49,38 @@ export default function ComparePage() {
       {diff && (
         <Card variant="outlined" sx={{ mt: 2 }}>
           <CardContent>
-            <Typography variant="h5">Lines added: {diff.linesAdded.length}</Typography>
-            <Typography variant="h5">Lines removed: {diff.linesRemoved.length}</Typography>
-            <Typography variant="h5">Stations added: {diff.stationsAdded.length}</Typography>
-            <Typography variant="h5">Stations removed: {diff.stationsRemoved.length}</Typography>
-            <Typography variant="h5">Stations moved: {diff.stationsMoved.length}</Typography>
+            <Typography variant="h5">Lines added ({diff.linesAdded.length})</Typography>
+            <ul>
+              {diff.linesAdded.map((l) => (
+                <li key={l.code}>Line {l.code} — {l.name}</li>
+              ))}
+            </ul>
+            <Typography variant="h5">Lines removed ({diff.linesRemoved.length})</Typography>
+            <ul>
+              {diff.linesRemoved.map((l) => (
+                <li key={l.code}>Line {l.code} — {l.name}</li>
+              ))}
+            </ul>
+            <Typography variant="h5">Stations added ({diff.stationsAdded.length})</Typography>
+            <ul>
+              {diff.stationsAdded.map((s) => (
+                <li key={s.normalizedName}>{s.canonicalName} (on lines: {s.onLines?.join(', ')})</li>
+              ))}
+            </ul>
+            <Typography variant="h5">Stations removed ({diff.stationsRemoved.length})</Typography>
+            <ul>
+              {diff.stationsRemoved.map((s) => (
+                <li key={s.normalizedName}>{s.canonicalName}</li>
+              ))}
+            </ul>
+            <Typography variant="h5">Stations moved ({diff.stationsMoved.length})</Typography>
+            <ul>
+              {diff.stationsMoved.map((m) => (
+                <li key={`${m.lineCode}-${m.stationId}-${m.targetSequence}`}>
+                  Line {m.lineCode}: {m.canonicalName} ({m.baseSequence} → {m.targetSequence})
+                </li>
+              ))}
+            </ul>
           </CardContent>
         </Card>
       )}
