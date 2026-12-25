@@ -14,9 +14,9 @@ public interface StationRepository extends JpaRepository<Station, Long> {
             join LineStation ls on ls.station.id = s.id
             join ls.line l
             where l.version.id = :versionId
-              and (:q is null
-                   or lower(s.canonicalName) like lower(concat('%', :q, '%'))
-                   or lower(sa.aliasName) like lower(concat('%', :q, '%')))
+              and (cast(:q as string) is null
+                   or lower(s.canonicalName) like lower(concat('%', cast(:q as string), '%'))
+                   or lower(sa.aliasName) like lower(concat('%', cast(:q as string), '%')))
             """)
     Page<Station> searchByVersion(@Param("versionId") Long versionId,
                                   @Param("q") String q,

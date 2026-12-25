@@ -1,5 +1,6 @@
 package com.metro.metro_planner.web;
 
+import com.metro.metro_planner.domain.PlanVersion;
 import com.metro.metro_planner.repository.PlanVersionRepository;
 import com.metro.metro_planner.repository.StationRepository;
 import com.metro.metro_planner.web.dto.StationDto;
@@ -30,9 +31,12 @@ public class StationController {
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "20") int size) {
 
-        if (!versionRepo.existsById(versionId)) {
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Version not found");
+        PlanVersion v = versionRepo.findById(versionId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Version not found"));
+        if (v.getStatus() != PlanVersion.Status.PUBLISHED) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Version is not published");
         }
+
         int safeSize = Math.min(Math.max(size, 1), 100);
         PageRequest pageable = PageRequest.of(Math.max(page, 0), safeSize,
                 Sort.by("canonicalName").ascending());
@@ -40,9 +44,8 @@ public class StationController {
         String cleaned = q == null || q.isBlank() ? null : q.trim()
                 .replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_");
 
-        Page<StationDto> result = stationRepo
+        return stationRepo
                 .searchByVersion(versionId, cleaned, pageable)
                 .map(s -> new StationDto(s.getId(), s.getCanonicalName(), s.getNormalizedName()));
-        return result;
     }
 }

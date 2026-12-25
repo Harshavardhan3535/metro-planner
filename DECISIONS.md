@@ -123,3 +123,9 @@
 - Cross-city compare → 400. Unknown version → 404. All arrays empty when identical.
 - Public GET (permitAll on /api/versions/** already).
 - Tests: VersionCompareServiceTest (5 Mockito tests). Suite 54 tests.
+## Day 16 — Review gate (final)
+- Locks: AdminVersionService.publish and cloneVersion use findByIdForUpdate; AdminCrudService.requireDraftVersion uses findByIdForUpdate. PessimisticLockingFailureException / CannotAcquireLockException → 409.
+- Reorder distance preservation: distanceFromPreviousKm + distanceBasis preserved only when the station's predecessor is unchanged; otherwise null + UNKNOWN.
+- Rename/delete/alias on station used by any PUBLISHED version → 409. Consequence: cloned scenarios inherit stations from published version, so existing stations are not editable through the app (only stations newly created in the draft). README limitation.
+- Public GET endpoints (lines, line stations, station search) check PUBLISHED → 403 for drafts.
+- Compare: sequence-based `stationsMoved` in v1; edge-based connections diff deferred to pre-deploy polish. DRAFT compare → 403.

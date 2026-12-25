@@ -43,7 +43,7 @@ class AdminVersionServiceTest {
     @Test
     void clone_publishedVersion_createsDraft() {
         PlanVersion src = version(PlanVersion.Status.PUBLISHED, 1L, "v1");
-        when(versionRepo.findById(1L)).thenReturn(Optional.of(src));
+        when(versionRepo.findByIdForUpdate(1L)).thenReturn(Optional.of(src));
         when(versionRepo.existsByCityIdAndLabel(1L, "v2")).thenReturn(false);
         PlanVersion saved = version(PlanVersion.Status.DRAFT, 2L, "v2");
         when(versionRepo.save(any(PlanVersion.class))).thenReturn(saved);
@@ -58,7 +58,7 @@ class AdminVersionServiceTest {
     @Test
     void clone_duplicateLabel_returns409() {
         PlanVersion src = version(PlanVersion.Status.PUBLISHED, 1L, "v1");
-        when(versionRepo.findById(1L)).thenReturn(Optional.of(src));
+        when(versionRepo.findByIdForUpdate(1L)).thenReturn(Optional.of(src));
         when(versionRepo.existsByCityIdAndLabel(1L, "v1")).thenReturn(true);
         ResponseStatusException ex = assertThrows(ResponseStatusException.class,
                 () -> svc.cloneVersion(1L, "v1", 99L));
@@ -68,7 +68,7 @@ class AdminVersionServiceTest {
     @Test
     void publish_draftWithOneStopLine_returns400() {
         PlanVersion v = version(PlanVersion.Status.DRAFT, 2L, "v2");
-        when(versionRepo.findById(2L)).thenReturn(Optional.of(v));
+        when(versionRepo.findByIdForUpdate(2L)).thenReturn(Optional.of(v));
         Line line = mock(Line.class);
         when(line.getCode()).thenReturn("I");
         when(line.getId()).thenReturn(10L);
@@ -87,7 +87,7 @@ class AdminVersionServiceTest {
     @Test
     void publish_draft_valid_publishesAndEvictsCache() {
         PlanVersion v = version(PlanVersion.Status.DRAFT, 2L, "v2");
-        when(versionRepo.findById(2L)).thenReturn(Optional.of(v));
+        when(versionRepo.findByIdForUpdate(2L)).thenReturn(Optional.of(v));
         Line line = mock(Line.class);
         when(line.getCode()).thenReturn("I");
         when(line.getId()).thenReturn(10L);
@@ -112,7 +112,7 @@ class AdminVersionServiceTest {
     @Test
     void publish_alreadyPublished_returns409() {
         PlanVersion v = version(PlanVersion.Status.PUBLISHED, 2L, "v2");
-        when(versionRepo.findById(2L)).thenReturn(Optional.of(v));
+        when(versionRepo.findByIdForUpdate(2L)).thenReturn(Optional.of(v));
         ResponseStatusException ex = assertThrows(ResponseStatusException.class,
                 () -> svc.publish(2L, 99L));
         assertEquals(HttpStatus.CONFLICT, ex.getStatusCode());

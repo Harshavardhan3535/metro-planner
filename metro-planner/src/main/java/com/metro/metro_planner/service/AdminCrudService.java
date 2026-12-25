@@ -233,7 +233,7 @@ public class AdminCrudService {
         }
 
         // Snapshot old rows keyed by stationId to preserve confidence + distance fields
-     // Build old predecessor map: stationId -> previous stationId (or null for first)
+        // Build old predecessor map: stationId -> previous stationId (or null for first)
         Map<Long, Long> oldPrevByStation = new HashMap<>();
         List<LineStation> oldOrdered = lineStationRepo.findByLineIdOrderBySequenceNoAsc(lineId);
         for (int i = 0; i < oldOrdered.size(); i++) {

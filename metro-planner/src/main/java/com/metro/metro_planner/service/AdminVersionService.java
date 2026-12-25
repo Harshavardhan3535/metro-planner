@@ -52,9 +52,6 @@ public class AdminVersionService {
     	PlanVersion source = versionRepo.findByIdForUpdate(sourceVersionId)
     	        .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Source version not found"));
 
-    	// publish:
-    	PlanVersion version = versionRepo.findByIdForUpdate(versionId)
-    	        .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Version not found"));
         if (newLabel == null || newLabel.isBlank()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "newLabel is required");
         }
@@ -101,7 +98,7 @@ public class AdminVersionService {
 
     @Transactional
     public PlanVersion publish(Long versionId, Long adminUserId) {
-        PlanVersion version = versionRepo.findById(versionId)
+    	PlanVersion version = versionRepo.findByIdForUpdate(versionId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Version not found"));
         if (version.getStatus() == PlanVersion.Status.PUBLISHED) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Version is already PUBLISHED");

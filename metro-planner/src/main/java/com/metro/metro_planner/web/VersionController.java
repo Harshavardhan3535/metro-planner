@@ -55,6 +55,11 @@ public class VersionController {
     @GetMapping("/versions/{versionId}/lines/{lineId}/stations")
     public List<LineStationResponse> lineStations(@PathVariable Long versionId,
                                                   @PathVariable Long lineId) {
+        PlanVersion v = versionRepo.findById(versionId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Version not found"));
+        if (v.getStatus() != PlanVersion.Status.PUBLISHED) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Version is not published");
+        }
         Line line = lineRepo.findById(lineId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Line not found"));
         if (!line.getVersion().getId().equals(versionId)) {
