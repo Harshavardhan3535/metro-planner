@@ -70,7 +70,7 @@ export default function ResultPage() {
       )}
 
       <Grid container spacing={2}>
-        <Grid item xs={12} md={8}>
+        <Grid size={{ xs: 12, md: 8 }}>
           <Card variant="outlined">
             <CardContent>
               <Stack direction="row" spacing={1} sx={{ mb: 2 }}>
@@ -96,7 +96,7 @@ export default function ResultPage() {
                         const isTransfer = si === leg.stations.length - 1 && li < active.legs.length - 1;
                         return (
                           <Box key={`${leg.lineCode}-${s.sequence}`}
-                               sx={{ display: 'flex', alignItems: 'center', my: 1.5 }}>
+                            sx={{ display: 'flex', alignItems: 'center', my: 1.5 }}>
                             <Box sx={{
                               width: isTransfer ? 30 : isFirst || isLast ? 26 : 18,
                               height: isTransfer ? 30 : isFirst || isLast ? 26 : 18,
@@ -110,7 +110,7 @@ export default function ResultPage() {
                             }}>
                               {isFirst ? 'F' : isLast ? 'T' : isTransfer ? '↔' : ''}
                             </Box>
-                            <Typography sx={{
+                            <Box sx={{
                               ml: 1.5, fontSize: 14,
                               fontWeight: isFirst || isLast || isTransfer ? 700 : 400,
                             }}>
@@ -118,7 +118,7 @@ export default function ResultPage() {
                               {isFirst && <Chip label="FROM" size="small" color="primary" sx={{ ml: 1 }} />}
                               {isLast && <Chip label="TO" size="small" color="success" sx={{ ml: 1 }} />}
                               {isTransfer && <Chip label="CHANGE HERE" size="small" color="warning" sx={{ ml: 1 }} />}
-                            </Typography>
+                            </Box>
                           </Box>
                         );
                       })}
@@ -128,38 +128,38 @@ export default function ResultPage() {
               })}
 
               <Divider sx={{ my: 2 }} />
-              <Typography sx={{ fontSize: 12, color: 'text.secondary' }}>
+              <Box sx={{ fontSize: 12, color: 'text.secondary' }}>
                 <strong>Estimated fare:</strong> ₹{active.estimatedFare?.value} {active.estimatedFare?.currency} — {active.estimatedFare?.note}
-              </Typography>
-              <Typography sx={{ fontSize: 12, color: 'text.secondary' }}>
+              </Box>
+              <Box sx={{ fontSize: 12, color: 'text.secondary' }}>
                 <strong>Estimated travel time:</strong> {active.estimatedTravelTime?.value} {active.estimatedTravelTime?.currency} — {active.estimatedTravelTime?.note}
-              </Typography>
+              </Box>
             </CardContent>
           </Card>
         </Grid>
 
-        <Grid item xs={12} md={4}>
+        <Grid size={{ xs: 12, md: 4 }}>
           <Card variant="outlined">
             <CardContent>
               <Typography variant="h5" gutterBottom>How this was computed</Typography>
-              <Typography sx={{ fontSize: 13, mb: 1 }}>
+              <Box sx={{ fontSize: 13, mb: 1 }}>
                 <strong>Algorithm:</strong> 0-1 BFS
-              </Typography>
-              <Typography sx={{ fontSize: 13, mb: 1 }}>
+              </Box>
+              <Box sx={{ fontSize: 13, mb: 1 }}>
                 {view === 'STOPS'
                   ? 'FEWEST_STOPS — minimizes number of stops. Transfers cost 0 stops.'
                   : 'FEWEST_TRANSFERS — minimizes line changes. Stops cost 0 transfers.'}
-              </Typography>
-              <Typography sx={{ fontSize: 13, mb: 1 }}>
+              </Box>
+              <Box sx={{ fontSize: 13, mb: 1 }}>
                 <strong>Graph:</strong> station-on-line nodes, ride edges (stop=1, transfer=0) and transfer edges (stop=0, transfer=1), bidirectional.
-              </Typography>
-              <Typography sx={{ fontSize: 13, mb: 1 }}>
+              </Box>
+              <Box sx={{ fontSize: 13, mb: 1 }}>
                 <strong>Complexity:</strong> O(V + E) per query.
-              </Typography>
+              </Box>
               <Divider sx={{ my: 1.5 }} />
-              <Typography sx={{ fontSize: 12, color: 'text.secondary' }}>
+              <Box sx={{ fontSize: 12, color: 'text.secondary' }}>
                 The fare and travel time are <strong>estimated</strong> from editable assumption tables (no official fare or schedule is published for the planned network).
-              </Typography>
+              </Box>
             </CardContent>
           </Card>
         </Grid>

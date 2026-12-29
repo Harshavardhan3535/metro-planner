@@ -44,7 +44,7 @@ export default function ComparePage() {
       </Typography>
 
       <Grid container spacing={2} sx={{ mb: 3 }}>
-        <Grid item xs={12} sm={5}>
+        <Grid size={{ xs: 12, sm: 5 }}>
           <FormControl fullWidth>
             <InputLabel>Before</InputLabel>
             <Select value={baseId} label="Before" onChange={(e) => setBaseId(e.target.value)}>
@@ -56,10 +56,12 @@ export default function ComparePage() {
             </Select>
           </FormControl>
         </Grid>
-        <Grid item xs={12} sm={2} sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-          <Typography variant="h5">→</Typography>
+        <Grid size={{ xs: 12, sm: 2 }}>
+          <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100%' }}>
+            <Typography variant="h5">→</Typography>
+          </Box>
         </Grid>
-        <Grid item xs={12} sm={5}>
+        <Grid size={{ xs: 12, sm: 5 }}>
           <FormControl fullWidth>
             <InputLabel>After</InputLabel>
             <Select value={targetId} label="After" onChange={(e) => setTargetId(e.target.value)}>
@@ -77,7 +79,7 @@ export default function ComparePage() {
 
       {diff && (
         <Grid container spacing={2}>
-          <Grid item xs={12} md={4}>
+          <Grid size={{ xs: 12, md: 4 }}>
             <Card variant="outlined">
               <CardContent>
                 <Typography variant="h5" sx={{ mb: 1 }}>
@@ -116,7 +118,7 @@ export default function ComparePage() {
             </Card>
           </Grid>
 
-          <Grid item xs={12} md={4}>
+          <Grid size={{ xs: 12, md: 4 }}>
             <Card variant="outlined">
               <CardContent>
                 <Typography variant="h5" sx={{ mb: 1 }}>
@@ -158,7 +160,7 @@ export default function ComparePage() {
             </Card>
           </Grid>
 
-          <Grid item xs={12} md={4}>
+          <Grid size={{ xs: 12, md: 4 }}>
             <Card variant="outlined">
               <CardContent>
                 <Typography variant="h5" sx={{ mb: 1 }}>
@@ -191,10 +193,10 @@ export default function ComparePage() {
       {diff && diff.linesAdded.length === 0 && diff.linesRemoved.length === 0
         && diff.stationsAdded.length === 0 && diff.stationsRemoved.length === 0
         && diff.stationsMoved.length === 0 && (
-        <Alert severity="success" sx={{ mt: 2 }}>
-          No differences between {versionLabel(baseId)} and {versionLabel(targetId)}.
-        </Alert>
-      )}
+          <Alert severity="success" sx={{ mt: 2 }}>
+            No differences between {versionLabel(baseId)} and {versionLabel(targetId)}.
+          </Alert>
+        )}
     </Box>
   );
 }
