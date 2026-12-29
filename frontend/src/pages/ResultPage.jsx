@@ -84,7 +84,7 @@ export default function ResultPage() {
                 const color = LINE_COLORS[leg.lineCode] || LINE_COLORS.default;
                 return (
                   <Box key={li} sx={{ mt: 3 }}>
-                    <Stack direction="row" spacing={1} alignItems="center" sx={{ mb: 1 }}>
+                    <Stack direction="row" spacing={1} sx={{ mb: 1, alignItems: 'center' }}>
                       <Box sx={{ width: 16, height: 16, borderRadius: 1, bgcolor: color }} />
                       <Typography variant="h5" sx={{ color }}>Line {leg.lineCode}</Typography>
                     </Stack>

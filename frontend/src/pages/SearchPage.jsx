@@ -124,7 +124,7 @@ export default function SearchPage() {
               </Typography>
             )}
 
-            <Stack direction="row" spacing={1} alignItems="center" sx={{ mt: 2 }}>
+            <Stack direction="row" spacing={1} sx={{ mt: 2, alignItems: 'center' }}>
               <Autocomplete
                 fullWidth
                 options={fromOptions}
