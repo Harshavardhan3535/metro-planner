@@ -6,7 +6,7 @@ export default function LinesPage() {
   const [versions, setVersions] = useState([]);
   const [versionId, setVersionId] = useState('');
   const [lines, setLines] = useState([]);
-  const [lineId, setLineId] = useState('');
+  const [selection, setSelection] = useState({ versionId: '', lineId: '' });
   const [stops, setStops] = useState([]);
 
   useEffect(() => {
@@ -23,21 +23,22 @@ export default function LinesPage() {
 
   useEffect(() => {
     if (!versionId) return;
-    setLineId('');
+    setSelection({ versionId, lineId: '' });
     setStops([]);
     api.get(`/api/versions/${versionId}/lines`).then((r) => {
       setLines(r.data);
-      if (r.data.length) setLineId(r.data[0].id);
+      if (r.data.length) setSelection({ versionId, lineId: r.data[0].id });
     });
   }, [versionId]);
 
   useEffect(() => {
-    if (!versionId || !lineId) return;
-    if (!lines.some((l) => l.id === lineId)) return;
-    api.get(`/api/versions/${versionId}/lines/${lineId}/stations`)
+    if (!selection.versionId || !selection.lineId) return;
+    if (selection.versionId !== versionId) return;          // critical: only if version matches
+    if (!lines.some((l) => l.id === selection.lineId)) return;
+    api.get(`/api/versions/${selection.versionId}/lines/${selection.lineId}/stations`)
       .then((r) => setStops(r.data))
       .catch(() => setStops([]));
-  }, [versionId, lineId, lines]);
+  }, [selection, lines, versionId]);
 
   return (
     <Box sx={{ maxWidth: 800, mx: 'auto', mt: 4 }}>
@@ -50,7 +51,11 @@ export default function LinesPage() {
       </FormControl>
       <FormControl fullWidth margin="normal">
         <InputLabel>Line</InputLabel>
-        <Select value={lineId} label="Line" onChange={(e) => setLineId(e.target.value)}>
+        <Select
+          value={selection.versionId === versionId ? selection.lineId : ''}
+          label="Line"
+          onChange={(e) => setSelection({ versionId, lineId: e.target.value })}
+        >
           {lines.map((l) => <MenuItem key={l.id} value={l.id}>{l.code} — {l.name}</MenuItem>)}
         </Select>
       </FormControl>
