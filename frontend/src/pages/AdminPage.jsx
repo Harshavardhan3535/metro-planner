@@ -31,7 +31,7 @@ export default function AdminPage() {
       if (r.data.length) {
         const cid = r.data[0].id;
         setCityId(cid);
-        api.get(`/api/cities/${cid}/versions`).then((v) => {
+        api.get(`/api/admin/cities/${cid}/versions`).then((v) => {
           setVersions(v.data);
           if (!selectedVersion && v.data.length) {
             setSelectedVersion(v.data.find((x) => x.status === 'PUBLISHED') || v.data[0]);
@@ -247,11 +247,7 @@ function StationsTab({ versions, selectedVersion, setSelectedVersion, notify }) 
 
   function load() {
     if (!selectedVersion) return;
-    if (selectedVersion.status !== 'DRAFT') {
-      setStations([]);
-      return;
-    }
-    api.get(`/api/versions/${selectedVersion.id}/stations`, { params: { page: 0, size: 100 } })
+    api.get(`/api/admin/versions/${selectedVersion.id}/stations`, { params: { page: 0, size: 100 } })
       .then((r) => setStations(r.data.content || []))
       .catch(() => setStations([]));
   }

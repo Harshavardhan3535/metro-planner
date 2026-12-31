@@ -7,6 +7,7 @@ import com.metro.metro_planner.web.dto.*;
 import jakarta.validation.Valid;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
+import com.metro.metro_planner.web.dto.StationDto;
 
 import java.util.List;
 
@@ -104,5 +105,17 @@ public class AdminCrudController {
                                              @Valid @RequestBody ReorderRequest req,
                                              Authentication auth) {
         return svc.reorderLineStations(versionId, lineId, req, uid(auth));
+    }
+    
+    @GetMapping("/api/admin/cities/{cityId}/versions")
+    public List<AdminVersionDto> adminVersionsForCity(@PathVariable Long cityId) {
+        return svc.adminListVersionsForCity(cityId);
+    }
+    
+    @GetMapping("/stations")
+    public org.springframework.data.domain.Page<StationDto> adminStations(@PathVariable Long versionId,
+                                                                          @RequestParam(defaultValue = "0") int page,
+                                                                          @RequestParam(defaultValue = "100") int size) {
+        return svc.adminStationsForVersion(versionId, page, size);
     }
 }

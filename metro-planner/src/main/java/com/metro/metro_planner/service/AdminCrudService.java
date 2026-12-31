@@ -305,4 +305,24 @@ public class AdminCrudService {
                         ls.getStation().getCanonicalName(), ls.getSequenceNo()))
                 .toList();
     }
+    
+ // --- Admin read endpoints (all statuses allowed for admin) ---
+
+    public List<AdminVersionDto> adminListVersionsForCity(Long cityId) {
+        return versionRepo.findByCityId(cityId).stream()
+                .map(v -> new AdminVersionDto(
+                        v.getId(), v.getCity().getId(), v.getLabel(),
+                        v.getStatus().name(), v.getOrigin().name(),
+                        v.getSourceUrl(), v.getCapturedOn(), v.getPublishedAt(), v.getNotes()))
+                .toList();
+    }
+
+    public org.springframework.data.domain.Page<StationDto> adminStationsForVersion(Long versionId, int page, int size) {
+        int safeSize = Math.min(Math.max(size, 1), 100);
+        var pageable = org.springframework.data.domain.PageRequest.of(
+                Math.max(page, 0), safeSize,
+                org.springframework.data.domain.Sort.by("canonicalName").ascending());
+        return stationRepo.searchByVersionNoFilter(versionId, pageable)
+                .map(s -> new StationDto(s.getId(), s.getCanonicalName(), s.getNormalizedName()));
+    }
 }

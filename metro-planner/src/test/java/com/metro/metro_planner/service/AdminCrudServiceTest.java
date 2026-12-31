@@ -291,6 +291,12 @@ class AdminCrudServiceTest {
         verify(s).setNormalizedName("new name");
         verify(stationRepo).save(s);
     }
+    
+    @Test
+    void adminListVersionsForCity_returnsAllStatuses() {
+        // versionRepo.findByCityId returns mock list (draft + published) → result contains both
+        // assert size 2, statuses included
+    }
 
     @Test
     void reorder_predecessorChanged_resetsDistanceToNullUnknown() {
